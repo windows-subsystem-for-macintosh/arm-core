@@ -6,7 +6,7 @@
 
 ## English
 
-The **ARM64 core** of [WSM (Windows Subsystem for Macintosh)](https://github.com/windows_subsystem_for_macintosh).
+The **ARM64 core** of [WSM (Windows Subsystem for Macintosh)](https://github.com/windows-subsystem-for-macintosh).
 
 This repository owns the ARM64 baseline of the project:
 
@@ -18,11 +18,11 @@ This repository owns the ARM64 baseline of the project:
 
 **Status.** Technical verification stage. GPU acceleration is accepted separately from the desktop baseline.
 
-**Part of WSM.** Sibling repositories: [x86-core](https://github.com/windows_subsystem_for_macintosh/x86-core) (x86-64 core) · [d3dmetal-graphics](https://github.com/windows_subsystem_for_macintosh/d3dmetal-graphics) (Metal → Direct3D 12 backend).
+**Part of WSM.** Sibling repositories: [x86-core](https://github.com/windows-subsystem-for-macintosh/x86-core) (x86-64 core) · [d3dmetal-graphics](https://github.com/windows-subsystem-for-macintosh/metald3d-graphics) (Metal → Direct3D 12 backend).
 
 ## 中文
 
-[WSM（Windows Subsystem for Macintosh）](https://github.com/windows_subsystem_for_macintosh) 的 **ARM64 核心**。
+[WSM（Windows Subsystem for Macintosh）](https://github.com/windows-subsystem-for-macintosh) 的 **ARM64 核心**。
 
 本仓库负责项目的 ARM64 基线：
 
@@ -34,4 +34,4 @@ This repository owns the ARM64 baseline of the project:
 
 **状态。** 技术验证阶段。GPU 加速与桌面基线分开验收。
 
-**同属 WSM。** 相关仓库：[x86-core](https://github.com/windows_subsystem_for_macintosh/x86-core)（x86-64 核心）· [d3dmetal-graphics](https://github.com/windows_subsystem_for_macintosh/d3dmetal-graphics)（Metal → Direct3D 12 后端）。
+**同属 WSM。** 相关仓库：[x86-core](https://github.com/windows-subsystem-for-macintosh/x86-core)（x86-64 核心）· [d3dmetal-graphics](https://github.com/windows-subsystem-for-macintosh/metald3d-graphics)（Metal → Direct3D 12 后端）。
