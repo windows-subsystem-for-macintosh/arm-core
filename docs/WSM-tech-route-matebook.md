@@ -24,7 +24,7 @@ Windows 11 ARM64   浏览器、键鼠、可选的 SSH 管理入口
 
 ## 2.1　Windows PowerShell
 
-先记录实机信息。截图中的账户目录为 HUAWEI，尚未确认物理内存、系统版本、驱动版本或 WSL 发行版名称。后续以实际输出为准。
+先记录实机信息：账户目录、物理内存、系统版本、驱动版本与 WSL 发行版名称。后续以实际输出为准。
 
 ```powershell
 Get-CimInstance Win32_ComputerSystem | Select-Object Model,TotalPhysicalMemory
@@ -92,7 +92,7 @@ docker logs -f wsm-ios
 
 首次启动会下载并准备 iOS 固件，确认网络、磁盘和软件许可条件后再执行。上游示例放宽了该容器的默认 seccomp 限制。只在可信镜像和独立数据卷上使用，保留本机回环绑定，不挂载个人目录或 Docker 控制套接字。
 
-在 MateBook 的 Windows 浏览器打开 [http://127.0.0.1:8080，进入主屏并操作设置。Ctrl+C](http://127.0.0.1:8080，进入主屏并操作设置。Ctrl+C) 仅退出日志跟踪。执行以下命令验证重启和持久化，最后停止 iOS 容器释放资源。
+在 MateBook 的 Windows 浏览器打开 http://127.0.0.1:8080/ ，进入主屏并操作设置。Ctrl+C 仅退出日志跟踪。执行以下命令验证重启和持久化，最后停止 iOS 容器释放资源。
 
 ```bash
 docker logs wsm-ios > ~/wsm/logs/ios-first.log 2>&1
@@ -151,7 +151,7 @@ docker logs -f wsm-mac
 
 **系统启动**　记录 ikernel 进入 dyld、launchd 启动及首个失败服务。用 `docker top wsm-mac` 辅助排查，宿主进程名可能只显示 ikernel，需结合 Guest 日志确认。
 
-**图形登录**　确认 WindowServer 和 loginwindow 持续运行。先在 Linux 侧确认画面缓冲区有更新，再从 Windows 访问 [http://127.0.0.1:8081。若](http://127.0.0.1:8081。若) Web Viewer 仅实现手机画面和触摸，需要补接 Mac 的帧尺寸、行跨度、像素格式、鼠标坐标及键盘事件。先尝试 1280×800，前提是显示端支持该模式。
+**图形登录**　确认 WindowServer 和 loginwindow 持续运行。先在 Linux 侧确认画面缓冲区有更新，再从 Windows 访问 http://127.0.0.1:8081/ 。若 Web Viewer 仅实现手机画面和触摸，需要补接 Mac 的帧尺寸、行跨度、像素格式、鼠标坐标及键盘事件。先尝试 1280×800，前提是显示端支持该模式。
 
 **用户会话**　按上游 Mac 配置登录。确认 Finder 和 Dock 可交互，在用户目录创建测试文件，执行 `docker restart wsm-mac`，重新登录后检查文件。建议连续冷启动三次，每次记录首帧、可登录、Finder 可操作三个时间点。
 
@@ -193,9 +193,9 @@ sudo dmesg | tail -n 60
 
 **通过标准**　同一分辨率、同一组 Finder 操作下对比软件和硬件路径，记录帧时间中位数及 P95、CPU 占用、GPU 活动和内存峰值。先完成 10 分钟交互测试，再考虑高分辨率、剪贴板和独立窗口。尚无该机帧率承诺。
 
-# 附录　从开发机 WSL 远程操作
+# 附录　可选：从另一台机器远程操作
 
-SSH 可选。截图中的 Install.ps1 在解析阶段即失败，中文乱码提示可能存在编码问题。先将原脚本另存为 UTF-8 带 BOM，用下面的命令只检查语法。若仍报错，检查首个错误之前的引号，尤其是中文字符串。
+SSH 可选。示例中的 Install.ps1 在解析阶段即失败，中文乱码提示可能存在编码问题。先将原脚本另存为 UTF-8 带 BOM，用下面的命令只检查语法。若仍报错，检查首个错误之前的引号，尤其是中文字符串。
 
 ```powershell
 Set-Location "$env:USERPROFILE\Desktop\WOA-OpenSSH"
@@ -209,7 +209,7 @@ Get-Service sshd -ErrorAction SilentlyContinue
 
 只有语法检查无错误、核对公钥和目标账户后才运行安装脚本。默认管理员授权文件由管理员组共享。优先使用专门的普通开发账户和其个人公钥文件，防火墙仅允许可信来源。确保该 Windows 账户已注册目标 WSL 发行版。[微软 OpenSSH 公钥说明](https://learn.microsoft.com/windows-server/administration/openssh/openssh_keymanagement)
 
-在开发机 WSL 中将下面的示例账户和地址换成实值。首次连接先与 MateBook 上的 SSH 主机密钥指纹核对，再测试免密。远程访问 Viewer 时使用 SSH 隧道。
+在远程机器上将下面的示例账户和地址换成实值。首次连接先与 MateBook 上的 SSH 主机密钥指纹核对，再测试免密。远程访问 Viewer 时使用 SSH 隧道。
 
 ```bash
 ssh user@192.168.1.20
@@ -218,7 +218,7 @@ ssh -o BatchMode=yes user@192.168.1.20 'wsl.exe --list --verbose'
 ssh -N -L 18081:127.0.0.1:8081 user@192.168.1.20
 ```
 
-隧道保持运行时，在开发机打开 [http://127.0.0.1:18081。若本机已经能操作桌面，SSH](http://127.0.0.1:18081。若本机已经能操作桌面，SSH) 故障只影响远程访问。
+隧道保持运行时，在远程机器打开 http://127.0.0.1:18081/ 。若目标机本机已经能操作桌面，SSH 故障只影响远程访问。
 
 # 交付记录
 
