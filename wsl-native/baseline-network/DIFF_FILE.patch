@@ -1,0 +1,394 @@
+diff --git b/gpu-ops/g3/v26/dev.wsm.network.plist b/gpu-ops/g3/v26/dev.wsm.network.plist
+new file mode 100644
+index 0000000..7042e38
+--- /dev/null
++++ b/gpu-ops/g3/v26/dev.wsm.network.plist
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
++<plist version="1.0">
++<dict>
++<key>Label</key>
++<string>dev.wsm.network</string>
++<key>ProgramArguments</key>
++<array>
++<string>/bin/sh</string>
++<string>-c</string>
++<string>set -e
++/usr/sbin/scutil -w State:/Network/Interface/en0/IPv4 -t 120
++gw=$(/usr/sbin/netstat -rn -f inet | /usr/bin/awk '$1=="default"{print $2;exit}')
++test -n "$gw"
++/usr/sbin/scutil &lt;&lt;WSM
++get State:/Network/Interface/en0/IPv4
++d.add InterfaceName en0
++d.add Router $gw
++set State:/Network/Service/dev.idroid.en0/IPv4
++d.init
++d.add ServerAddresses * 10.255.255.254
++set State:/Network/Service/dev.idroid.en0/DNS
++quit
++WSM
++</string>
++</array>
++<key>RunAtLoad</key>
++<true/>
++</dict>
++</plist>
+diff --git a/gpu-ops/g3/v26/launch_wsl.py b/gpu-ops/g3/v26/launch_wsl.py
+index 74ec3c3..0240470 100644
+--- a/gpu-ops/g3/v26/launch_wsl.py
++++ b/gpu-ops/g3/v26/launch_wsl.py
+@@ -22,7 +22,7 @@ REF = ROOT / 'ref/idroid-head'
+ REMOTE = "HUAWEI@192.168.5.247"
+ EXPECTED = "DESKTOP-FS5IFNH"
+ PATCHES = ("../v11-ipc-trace.patch", "login.patch", "fs/fs15.patch", "ipc/v15-ipc.patch", "lock16.patch","native.patch","refresh.patch")
+-TOOLS = ("render.py","panel_accel.py","runner.py", "autologin.py", "viewer.py", "shadow.py", "diagnosis.py", "frames/panel_capture.py", "fs/fs15.py", "ipc/ready_chain.py")
++TOOLS = ("wsm_network.py","render.py","panel_accel.py","runner.py", "autologin.py", "viewer.py", "shadow.py", "diagnosis.py", "frames/panel_capture.py", "fs/fs15.py", "ipc/ready_chain.py")
+ RESULTS = ("panel/screen-cost.jsonl","panel/metal-state.json","live-compiler.jsonl","panel/scene.jsonl","panel/webkit.jsonl","panel/webgl.jsonl","render.log","selftest.txt","panel/scanout.jsonl","status.json", "build.txt", "previous.json", "files.json", "ready.json",
+            "summary.json", "timeline.jsonl", "panel/summary.json", "panel/gate.json", "panel/desktop.jpg", "panel/controls.jsonl", "panel/events.jsonl",
+            "panel/process.jsonl", "panel/hid.jsonl", "panel/latest.jpg", "panel/first.jpg", "panel/a.jpg", "panel/b.jpg", "observations.log")
+@@ -120,6 +120,7 @@ def bundle():
+                 code=patch_panel(code)
+             compile(code, rel, 'exec')
+             (root / rel).write_bytes(code)
++        (root/'dev.wsm.network.plist').write_bytes((HERE/'dev.wsm.network.plist').read_bytes())
+         for name in ("libwsm_panel.so","check-scanout","panel.dxil"):
+             (root/name).write_bytes((HERE.parents[1]/'g4/ring'/name).read_bytes())
+         from stage import stage,PRODUCTION,scheduling
+diff --git a/gpu-ops/g3/v26/runner.py b/gpu-ops/g3/v26/runner.py
+index ca7fa8f..58db00f 100644
+--- a/gpu-ops/g3/v26/runner.py
++++ b/gpu-ops/g3/v26/runner.py
+@@ -165,7 +165,12 @@ def monitor(folder, pump, attached, cap):
+     with (folder/'timeline.jsonl').open('x', encoding='utf8') as out:
+         while (t := time.monotonic() - start) < 1810:
+             if cap.poll() is not None: break
+-            check(attached.poll() is None and pump.failed is None, 'trace or guest exited early')
++            code=attached.poll()
++            # ikernel reports a guest-requested shutdown with 'H' (bsd_misc.cpp).
++            if code==ord('H') and pump.failed is None:
++                (Path(CAPTURE_PATH)/'finish').touch()
++                break
++            check(code is None and pump.failed is None, 'trace or guest exited early')
+             if not early and (pump.early.is_set() or t >= 15):
+                 target = 'trustd'
+                 early = True
+@@ -262,7 +267,7 @@ def boot(folder, image, state):
+                         finally:os.close(fd)
+             try:
+                 attached.wait(timeout=15)
+-                state['shutdown']='term'
++                state['shutdown']='guest-halt' if attached.returncode==ord('H') else 'term'
+             except subprocess.TimeoutExpired:
+                 attached.kill()  # --kill-child is scoped to this one nested namespace
+                 attached.wait(timeout=10)
+@@ -320,10 +325,15 @@ def main(folder, action):
+             idle()
+             state['phase']='build'
+             build(folder)
++            import wsm_network
++            servers = wsm_network.resolvers(Path('/etc/resolv.conf').read_text())
++            state['network'] = 'WSL IPv4 + DNS' if servers else 'offline: no WSL IPv4 DNS'
++            announce('en0: '+state['network'])
+             if action == 'audit':
+                 state.update(exit=0, phase='audited')
+             elif action == 'run':
+                 state['phase'] = 'boot'
++                state['network_job']=wsm_network.sync(Path('/data/root'),servers)
+                 state.update(exit=boot(folder, image, state), phase='captured')
+         except Exception as exc:
+             state['error'] = type(exc).__name__
+diff --git b/gpu-ops/g3/v26/wsm_network.py b/gpu-ops/g3/v26/wsm_network.py
+new file mode 100644
+index 0000000..e9e95c8
+--- /dev/null
++++ b/gpu-ops/g3/v26/wsm_network.py
+@@ -0,0 +1,66 @@
++# SPDX-License-Identifier: GPL-3.0-or-later
++"""Keep the guest's one-shot configd publisher aligned with the WSL resolver."""
++from ipaddress import IPv4Address
++from pathlib import Path
++import os
++import plistlib
++import tempfile
++
++TEMPLATE = Path(__file__).with_name('dev.wsm.network.plist')
++DEFAULT = 'd.add ServerAddresses * 10.255.255.254'
++OWNER = 'user.idroid.owner'
++ROOT_WHEEL = bytes(8)
++
++
++def resolvers(text):
++    servers = []
++    for row in text.splitlines():
++        fields = row.split()
++        if len(fields) < 2 or fields[0] != 'nameserver':
++            continue
++        try:
++            ip = IPv4Address(fields[1])
++        except ValueError:
++            continue
++        if not (ip.is_loopback or ip.is_unspecified or ip.is_multicast) and str(ip) not in servers:
++            servers.append(str(ip))
++    return servers[:4]
++
++
++def render(servers):
++    dns = ' '.join(str(IPv4Address(ip)) for ip in servers)
++    raw = TEMPLATE.read_text()
++    if not dns or raw.count(DEFAULT) != 1:
++        raise ValueError('invalid WSM DNS template or missing resolver')
++    return raw.replace(DEFAULT, 'd.add ServerAddresses * '+dns).encode()
++
++
++def sync(root, servers):
++    # Do not touch SystemConfiguration preferences or create a second service.
++    jobs = root / 'Library/LaunchDaemons'
++    if jobs.resolve() != jobs or not jobs.is_dir():
++        raise RuntimeError('unexpected guest LaunchDaemons path')
++    path = jobs / TEMPLATE.name
++    if path.is_symlink():
++        raise RuntimeError('network job must not be a symlink')
++    if not servers:
++        return 'offline: no WSL IPv4 DNS'
++    data = render(servers)
++    if path.exists():
++        old = path.read_bytes()
++        if plistlib.loads(old).get('Label') != 'dev.wsm.network':
++            raise RuntimeError('unrelated guest launch job')
++        if (old == data and OWNER in os.listxattr(path) and
++                os.getxattr(path, OWNER) == ROOT_WHEEL and path.stat().st_mode & 0o777 == 0o644):
++            return 'current'
++    with tempfile.NamedTemporaryFile(dir=jobs, delete=False) as out:
++        tmp = Path(out.name)
++        try:
++            out.write(data)
++            out.flush()
++            os.fchmod(out.fileno(), 0o644)
++            os.setxattr(tmp, OWNER, ROOT_WHEEL)
++            tmp.replace(path)
++        finally:
++            tmp.unlink(missing_ok=True)
++    return 'installed'
+diff --git a/wsl-native/README.md b/wsl-native/README.md
+index b0cce42..407d878 100644
+--- a/wsl-native/README.md
++++ b/wsl-native/README.md
+@@ -11,9 +11,16 @@ wsl.exe -d WSM --exec /usr/local/bin/wsm --hz 60
+ 
+ 开发机 D:\WSM 下原有六个 CMD 仍可使用；开发机的 Ubuntu-24.04 只运行 Python 调度和 SSH 转发，客体运行在 MateBook 的 WSM 中。开发机浏览器使用 http://127.0.0.1:18081/ 。要使用 G10 原生接收端，继续用 WSM-MateBook-120.cmd 启动。旧 v22/v24/v25 实验脚本及 Docker 专用诊断工具不是新启动入口。
+ 
++## 开发基线：WSM 原生 + en0
++
++唯一运行基线是 MateBook 的 WSM 发行版，不从 Docker 重新迁移。开发机仍用 Ubuntu-24.04 调度 SSH；MateBook 上的同名发行版不参与启动。旧版 macOS、iOS Docker 数据卷、关联容器、WSM 专用镜像和 G3 压缩快照已清理，不可由源码回滚恢复。
++
++- 客体 /Library/LaunchDaemons/dev.wsm.network.plist 是一次性启动任务。等待 en0 就绪后读取实际网关，向 configd 发布 IPv4 和 DNS；正常运行一次后退出，不需要常驻进程。开发包在开机时同步 WSL /etc/resolv.conf 的 IPv4 DNS。没有使用外部公共 DNS，不改 Windows 网络配置，面板继续只监听回环。
++- 在客体终端用 `launchctl print system/dev.wsm.network` 查看 last exit code，用 `scutil --nwi` 和 `scutil --dns` 检查 en0 和 DNS，用 `curl -I https://example.com` 验证端到端联网。宿主网络改变后请重新启动 WSM 会话。
++- 不要用旧版 migrate.sh 或 retire.py 安装新机。这两个脚本只用于记录本机迁移和清理过程。迁移到新机请基于 WSM 导出文件，并另行准备本机 GPU 驱动和 DXC。
++
+ ## 安装与数据
+ 
+-- 本机已迁移时**不要重跑迁移**。在原 MateBook 的 Ubuntu-24.04 中执行 `bash migrate.sh` 仅供首次安装，必须先停旧会话。一次性从固定镜像、已验证的 ARM64 ikernel、原客体卷及参考目录创建 WSM。保留原卷；后续读写互不同步。迁移期间不要启动旧版。
+ - 开发机在 D:\WSM 执行 `wsl -d Ubuntu-24.04 -- python3 -B wsl-native/install.py` 更新发行版内独立入口。该入口使用预装的紧凑渲染包；保留 MateBook 的 Windows Adreno 驱动和本机 DXC 目录。修改 ikernel 源码需要重新构建并更新匹配清单。
+ - 发行版存放在 MateBook 的 %LOCALAPPDATA%\WSM\Distro，客体在 /data，日志在 /root/wsm/logs。独立发行版运行 root 进程，不是安全沙箱。只运行可信客体。备份时先正常退出，再在 MateBook 用 `wsl --terminate WSM` 和 `wsl --export WSM X:\Backup\WSM.tar`（换成容量充足的私有路径）。导出包包含客体数据，不要公开分发。
+-- ROLLBACK.sh 用于恢复开发机启动源码副本，不注销发行版，不删除或合并客体盘。
++- ROLLBACK.sh 对修改后的独立源码副本执行，回退至联网前的 WSL 版本，不改实机。若要撤销客体的启动项，必须先回退部署启动代码，再在已停止的客体上移除 dev.wsm.network.plist；不会恢复旧卷。
+diff --git b/wsl-native/retire.py b/wsl-native/retire.py
+new file mode 100644
+index 0000000..119bf8c
+--- /dev/null
++++ b/wsl-native/retire.py
+@@ -0,0 +1,111 @@
++#!/usr/bin/env python3
++# SPDX-License-Identifier: GPL-3.0-or-later
++"""MateBook only: retire the named WSM Docker guests, never the WSL distributions."""
++import argparse
++import json
++import os
++import re
++import shutil
++import socket
++import subprocess as sp
++import time
++from pathlib import Path
++
++VOLUMES = {'wsm-macos-data','wsm-macos-data-g3','wsm-macos-data-g3-v10','wsm-ios-data'}
++SNAP = Path('/home/huawei/wsm/snapshots/wsm-macos-data-g3.20261225.tar.gz')
++GUEST = r"""
++from pathlib import Path
++import os,hashlib,plistlib,json,sys
++if os.environ.get('WSL_DISTRO_NAME')!='WSM':sys.exit('wrong WSL distro')
++for f in ('/data/.wsm-v10-copy','/data/root/.system-volume','/data/root/private/var/.data-volume',
++          '/usr/local/bin/wsm','/opt/wsm/base/ready'):
++    p=Path(f)
++    if not p.is_file() or p.resolve()!=p or p.stat().st_dev!=Path('/').stat().st_dev:sys.exit('not standalone: '+f)
++sha=hashlib.sha256(Path('/opt/wsm/base/build/ikernel').read_bytes()).hexdigest()
++if sha!='13a11ed951f2ad6bb9a66993ebf854848e7a92cb9bffea35ebdd3c23f2dc3e05':sys.exit('wrong kernel')
++job=Path('/data/root/Library/LaunchDaemons/dev.wsm.network.plist')
++if not job.is_file() or plistlib.loads(job.read_bytes())['Label']!='dev.wsm.network':sys.exit('check WSM network first')
++for p in Path('/root/wsm/logs').glob('wsm-g3-v26-*/**/gate.json'):
++    if json.loads(p.read_bytes()).get('phase')=='desktop':
++        print('Verified WSM desktop:',p,'kernel',sha)
++        break
++else:sys.exit('no WSM desktop evidence')
++"""
++
++def require(ok,message):
++    if not ok:raise RuntimeError(message)
++
++
++def docker(*args):
++    return sp.check_output(['docker','--host','unix:///var/run/docker.sock',*args],text=True).strip()
++
++
++def inventory():
++    volumes=VOLUMES.intersection(docker('volume','ls','-q').splitlines())
++    for vol in volumes:
++        entry=json.loads(docker('volume','inspect',vol))[0]
++        require(entry['Driver']=='local' and not entry.get('Options') and
++                entry['Mountpoint']=='/var/lib/docker/volumes/'+vol+'/_data','nonstandard volume: '+vol)
++    names=[]
++    ids=docker('ps','-aq','--no-trunc').splitlines()
++    for i in range(0,len(ids),16):
++        for rec in json.loads(docker('inspect','--type','container',*ids[i:i+16])):
++            mounts={m.get('Name') for m in rec['Mounts'] if m['Type']=='volume'}
++            name=rec['Name'].lstrip('/')
++            builder=(name=='wsm-gpu-builder' and rec.get('Config',{}).get('Image')=='debian:bookworm-slim'
++                     and any(m.get('Source')=='/home/huawei/wsm/iDroid' and m.get('Destination')=='/work'
++                             for m in rec['Mounts']))
++            if not builder and not mounts.intersection(volumes):continue
++            require((builder or re.fullmatch(r'wsm-(?:mac|ios|g[0-9]+)(?:[-_.a-zA-Z0-9]*)',name))
++                    and rec['State']['Status'] in ('exited','created','dead'),
++                    'review active or unrecognized container first: '+name)
++            names.append((name,rec['Id']))
++    tags=sorted(t for t in docker('image','ls','--format','{{.Repository}}:{{.Tag}}').splitlines()
++                if re.fullmatch(r'wsm-idroid:[a-zA-Z0-9_.-]+',t))
++    if 'ghcr.io/tiann/idroid:latest' in docker('image','ls','--format','{{.Repository}}:{{.Tag}}').splitlines():
++        if docker('image','inspect','-f','{{.Id}}','ghcr.io/tiann/idroid:latest')=='sha256:52f53e72af9a30fb9a395c7061ece3f38149b3169ceee6c448e807be3e8efdcd':
++            tags.append('ghcr.io/tiann/idroid:latest')
++    return names,sorted(volumes),tags
++
++
++def main():
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--apply',action='store_true')
++    args=parser.parse_args()
++    require(socket.gethostname().upper()=='DESKTOP-FS5IFNH' and
++            os.environ.get('WSL_DISTRO_NAME')=='Ubuntu-24.04' and Path.home()==Path('/home/huawei'),
++            'expected original Ubuntu on MateBook')
++    sp.run(['wsl.exe','-d','WSM','-u','root','--exec','python3','-'],input=GUEST.encode(),check=True,timeout=60)
++    if not Path('/var/run/docker.sock').is_socket() and args.apply:
++        sp.run(['sudo','-n','service','docker','start'],check=True,timeout=90)
++        for _ in range(30):
++            if Path('/var/run/docker.sock').is_socket():break
++            time.sleep(1)
++    if SNAP.exists() or SNAP.is_symlink():
++        require(SNAP.resolve()==SNAP and SNAP.is_file() and SNAP.stat().st_size==13989489849,
++                'unexpected snapshot; review manually')
++    before=shutil.disk_usage('/').free
++    print('Free bytes before:',before,'Windows:',shutil.disk_usage('/mnt/c').free,flush=True)
++    containers,volumes,tags=inventory()
++    print('Old containers:',[n for n,_ in containers],'volumes:',volumes,'tags:',tags,
++          'snapshot:',str(SNAP) if SNAP.exists() else None,flush=True)
++    if not args.apply:return
++    for name,cid in containers:
++        print('Remove',name,docker('rm',cid),flush=True)
++    for vol in volumes:
++        print('Remove volume',docker('volume','rm',vol),flush=True)
++    if SNAP.exists():
++        SNAP.unlink()
++        print('Removed snapshot',SNAP,flush=True)
++    for tag in tags:
++        if docker('ps','-aq','--filter','ancestor='+tag):
++            print('Keep referenced image',tag)
++        else:
++            print(docker('image','rm','--no-prune',tag),flush=True)
++    require(not inventory()[1] and not SNAP.exists(),'legacy guest data still present')
++    print('Ubuntu released bytes:',shutil.disk_usage('/').free-before,flush=True)
++    sp.run(['sudo','-n','fstrim','-v','/'],timeout=180)
++    print('Windows free bytes after TRIM:',shutil.disk_usage('/mnt/c').free,flush=True)
++
++
++if __name__=='__main__':main()
+diff --git b/wsl-native/test_baseline.py b/wsl-native/test_baseline.py
+new file mode 100644
+index 0000000..bf44590
+--- /dev/null
++++ b/wsl-native/test_baseline.py
+@@ -0,0 +1,76 @@
++# SPDX-License-Identifier: GPL-3.0-or-later
++import sys,os,unittest,tempfile,plistlib,json,subprocess,hashlib
++from pathlib import Path
++from unittest.mock import patch
++import retire
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'gpu-ops/g3/v26'))
++import wsm_network as net
++
++
++class Link(unittest.TestCase):
++    def test_live_plist(self):
++        raw=net.render(['10.255.255.254'])
++        self.assertEqual(hashlib.sha256(raw).hexdigest(),'57895dabc3ae29c4e298a34aa38e57fd8d44161dac24624f38ffa89d443ee0cb')
++        job=plistlib.loads(raw)
++        self.assertTrue(job['RunAtLoad'])
++        self.assertEqual(job['Label'],'dev.wsm.network')
++        subprocess.run(['sh','-n'],input=job['ProgramArguments'][2].encode(),check=True)
++    def test_resolvers(self):
++        self.assertEqual(net.resolvers("""# local
++nameserver 127.0.0.53
++nameserver ::1
++nameserver 10.255.255.254
++nameserver invalid
++nameserver 10.255.255.254
++nameserver 10.0.0.1 # host
++"""),['10.255.255.254','10.0.0.1'])
++    def test_sync(self):
++        with tempfile.TemporaryDirectory() as d:
++            root=Path(d)
++            jobs=root/'Library/LaunchDaemons'
++            jobs.mkdir(parents=True)
++            p=jobs/net.TEMPLATE.name
++            self.assertIn('offline',net.sync(root,[]))
++            self.assertFalse(p.exists())
++            self.assertEqual(net.sync(root,['10.255.255.254']),'installed')
++            self.assertEqual(net.sync(root,['10.255.255.254']),'current')
++            self.assertEqual(os.getxattr(p,net.OWNER),bytes(8))
++            self.assertEqual(net.sync(root,['10.0.0.1']),'installed')
++            self.assertIn('10.0.0.1',p.read_text())
++            self.assertNotIn('10.255.255.254',p.read_text())
++            p.write_bytes(plistlib.dumps({'Label':'other'}))
++            with self.assertRaises(RuntimeError):net.sync(root,['10.0.0.1'])
++            self.assertEqual(plistlib.loads(p.read_bytes())['Label'],'other')
++    def test_invalid(self):
++        with self.assertRaises(ValueError):net.render(['1.1.1.1; bad'])
++
++
++class Retire(unittest.TestCase):
++    def inventory(self,state='exited',name='wsm-mac-g3'):
++        def docker(*args):
++            if args[0:2]==('volume','ls'):return 'wsm-macos-data\nwsm-ios-data\nother'
++            if args[0:2]==('volume','inspect'):
++                return json.dumps([{'Driver':'local','Mountpoint':'/var/lib/docker/volumes/'+args[2]+'/_data'}])
++            if args[0]=='ps':return '1\n2'
++            if args[0]=='inspect':
++                return json.dumps([{'Id':'1','Name':'/'+name,'Mounts':[{'Type':'volume','Name':'wsm-macos-data'}],
++                                    'State':{'Status':state}},
++                                   {'Id':'2','Name':'/other','Mounts':[{'Type':'volume','Name':'other'}]}])
++            if args[0]=='image':return 'wsm-idroid:gpu-dev\nother:test\nubuntu:24.04'
++            raise AssertionError(args)
++        with patch.object(retire,'docker',side_effect=docker):return retire.inventory()
++    def test_named_only(self):
++        self.assertEqual(self.inventory(),([('wsm-mac-g3','1')],['wsm-ios-data','wsm-macos-data'],['wsm-idroid:gpu-dev']))
++    def test_running(self):
++        with self.assertRaises(RuntimeError):self.inventory('running')
++    def test_other(self):
++        with self.assertRaises(RuntimeError):self.inventory(name='not-WSM')
++    def test_guard(self):
++        compile(retire.GUEST,'guest-check','exec')
++        with patch.object(retire.socket,'gethostname',return_value='other'),patch.object(retire.sp,'run') as run:
++            with patch.object(sys,'argv',['retire.py','--apply']):
++                with self.assertRaises(RuntimeError):retire.main()
++            run.assert_not_called()
++
++
++if __name__=='__main__':unittest.main()

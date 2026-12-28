@@ -1,0 +1,590 @@
+diff --git a/wsl-native/README.md b/wsl-native/README.md
+index 407d878..54a736b 100644
+--- a/wsl-native/README.md
++++ b/wsl-native/README.md
+@@ -1,4 +1,9 @@
+-# MateBook · WSM 原生 WSL 2
++# WSM 开发基线
++
++- 本机 x86-64：**[macOS Tahoe 26.6.2（25G83）](local/README.md)**。入口 `WSM-Local.cmd`，Intel 原生指令、Linux ABI 桥接。当前可验证命令行；桌面移植尚未完成。
++- MateBook ARM64：保持现有独立 WSM 发行版和原有启动入口，不与本机 x86 版本混用文件。
++
++## MateBook · WSM 原生 WSL 2
+ 
+ 在 MateBook Windows 终端直接运行，无需开发机、SSH 或 Docker：
+ 
+@@ -13,7 +18,7 @@ wsl.exe -d WSM --exec /usr/local/bin/wsm --hz 60
+ 
+ ## 开发基线：WSM 原生 + en0
+ 
+-唯一运行基线是 MateBook 的 WSM 发行版，不从 Docker 重新迁移。开发机仍用 Ubuntu-24.04 调度 SSH；MateBook 上的同名发行版不参与启动。旧版 macOS、iOS Docker 数据卷、关联容器、WSM 专用镜像和 G3 压缩快照已清理，不可由源码回滚恢复。
++ARM64 运行基线是 MateBook 的 WSM 发行版，不从 Docker 重新迁移。开发机仍用 Ubuntu-24.04 调度 SSH；MateBook 上的同名发行版不参与启动。旧版 macOS、iOS Docker 数据卷、关联容器、WSM 专用镜像和 G3 压缩快照已清理，不可由源码回滚恢复。
+ 
+ - 客体 /Library/LaunchDaemons/dev.wsm.network.plist 是一次性启动任务。等待 en0 就绪后读取实际网关，向 configd 发布 IPv4 和 DNS；正常运行一次后退出，不需要常驻进程。开发包在开机时同步 WSL /etc/resolv.conf 的 IPv4 DNS。没有使用外部公共 DNS，不改 Windows 网络配置，面板继续只监听回环。
+ - 在客体终端用 `launchctl print system/dev.wsm.network` 查看 last exit code，用 `scutil --nwi` 和 `scutil --dns` 检查 en0 和 DNS，用 `curl -I https://example.com` 验证端到端联网。宿主网络改变后请重新启动 WSM 会话。
+diff --git a/wsl-native/local/README.md b/wsl-native/local/README.md
+index 3450740..f3b9d2a 100644
+--- a/wsl-native/local/README.md
++++ b/wsl-native/local/README.md
+@@ -1,18 +1,36 @@
+-# WSM-Local / 原生 x86-64
++# WSM-Local · macOS Tahoe 26 / x86-64
+ 
+-本机使用 x86-64 WSL 2。只运行本机指令，没有 ARM 模拟器、指令翻译器、Docker 或远端执行。**这是命令行验证版，并非可启动的 macOS 桌面。**
++开发基线：**macOS Tahoe 26.6.2，ProductBuildVersion 25G83，x86_64**。选用该版本的真实 Intel 切片。此前的 27.2.1（26B131）仅作显式回归；构建或运行失败不会自动切换到旧版本、模拟器或远端。
++
++## 本机运行
++
++在 Windows 的 D:\WSM 运行：
+ 
+ ```powershell
+ .\WSM-Local.cmd --info
+ .\WSM-Local.cmd --check
+ .\WSM-Local.cmd run uname -m
+-.\WSM-Local.cmd run echo "WSM Intel"
+-.\WSM-Local.cmd run basename /Applications/Test.app .app
++.\WSM-Local.cmd run echo "WSM Tahoe"
++.\WSM-Local.cmd --legacy --check
++```
++
++`--check` 检查本机安装的发布文件和 11 个命令用例。命令只在 WSM-Local 的 Linux 文件系统中以普通用户运行。Intel 指令由本机 CPU 执行；ELF 重新链接、Linux ABI 适配不等于启动了 XNU。因而 `uname -srm` 显示 Linux 宿主。运行不需要 MacBook、Docker、指令模拟器或 SSH。
++
++## 构建输入与边界
++
++- 私有输入位于开发机 Ubuntu-24.04 内 `~/wsm-x86/tahoe-26/25G83/input`。从获准的 MacBook 只读取得 30 个系统文件；没有复制用户目录。MacBook 自身是 ARM64，但这里取的是同一系统中包含的 Intel 切片和 x86_64 共享缓存。
++- `inputs.sha256` 固定 11 个命令；`desktop.sha256` 固定两份 SystemVersion.plist、内核、boot.efi、dyld、ls、launchd、loginwindow、Finder、WindowServer，以及 Intel 共享缓存主文件、6 个分片、atlas 和 map。只分发源码和清单，不将 Apple 二进制、缓存或重新链接后的程序纳入源码包。
++- `audit.py --baseline` 检查版本、构建号、哈希、桌面关键程序的 Intel 切片、EFI 格式和缓存中的关键库。它不证明整个根文件系统齐备。**桌面移植未完成**；`--desktop` 以 3 退出，不会启动替代环境。
++- `native.py` 按绑定表和 LC_MAIN 重新链接选定的 Intel 程序，逐字节比较最终 ELF 的 .mac_text 和输入 Mach-O 的 __TEXT；`abi.c`、`stack.S` 提供本批命令所需的 ABI 接口。校验范围只涵盖所列命令和参数，不是完整 Darwin ABI。
++
++## 复验与切换
++
++在开发机 Ubuntu-24.04 进入 `/mnt/d/WSM/wsl-native/local`：
++
++```bash
++bash stage-inputs.sh
++python3 -B test_tahoe.py -v
++bash deploy.sh
+ ```
+ 
+-- 只处理 inputs.sha256 中的 11 个本地 26B131 程序。native.py 从 Universal Mach-O 取出 x86_64，按 LC_MAIN、分段和链式重定位信息生成 GNU 链接输入。原始 Intel __TEXT 段保持逐字节不变，构建时从最终 ELF 中取回并逐字节核对。源文件不被覆盖。abi.c 仅提供这些命令需要的部分系统接口，调用的是 Linux，不是 XNU。主机名修改请求被拒绝。
+-- 程序以普通用户 wsm 运行，访问的是本机 WSM-Local 的 Linux 文件系统。uname -m 返回 CPU 架构；uname -srm 反映真实宿主内核。--check 验证的是指定用例，不是所有命令行参数或完整的 Darwin ABI。
+-- 当前只读素材盘为 WSM-Local 内 /opt/wsm/macos-26B131.ext4。发行版内 /opt/wsm/native 包含工具、architecture.txt、build.json 和 SHA256SUMS，不分发系统镜像或系统二进制文件。原 MateBook 的 WSM 和其启动入口不变。
+-- 这个根目录只有 Intel 内核文件和部分 x86_64 命令；launchd、loginwindow、WindowServer、Finder 没有 x86_64 切片，且没有匹配的 Intel dyld 缓存。--desktop 会报出缺项并以 3 退出，不回退到其他架构。
+-- 在开发机 Ubuntu-24.04 的本目录运行 `bash stage-inputs.sh` 只读提取指定样本，`bash deploy.sh` 构建并安装。需 gcc、静态 glibc、GNU binutils 和 Python 3。检查另一份已挂载系统用 `python3 audit.py /path/to/macos-root`，只读检查，不会因此自动支持启动。
+-- ROLLBACK.sh 仅恢复独立工程副本至原先的 MateBook 联网基线，不卸载发行版或删除磁盘。
++首次导入时可给 stage-inputs.sh 传入已挂载的同版 macOS 根目录绝对路径。只按清单复制，不覆盖现有输入。使用 Python 3.12、GCC、GNU binutils、静态 glibc。部署时先校验并在独立发布目录测试，通过后才替换入口。发行版内旧版 /opt/wsm/native 未覆盖。旧的只读 26B131 素材盘不参加构建。源码副本回滚使用上级目录的 ROLLBACK.sh；它不更改发行版。若需恢复旧入口，可从回滚后的源代码取 local/wsm，在 WSM-Local 内替换 /usr/local/bin/wsm。
+diff --git a/wsl-native/local/audit.py b/wsl-native/local/audit.py
+index 0659348..d27c45e 100644
+--- a/wsl-native/local/audit.py
++++ b/wsl-native/local/audit.py
+@@ -1,15 +1,24 @@
+ # SPDX-License-Identifier: GPL-3.0-or-later
+-"""Read-only inventory of a mounted macOS root or a staged set of files."""
+-import argparse, plistlib, struct
++"""Inspect a local macOS root; --baseline also verifies the pinned Intel inputs."""
++import argparse
++import plistlib
++import struct
++import sys
+ from pathlib import Path
++from baseline import LABEL, WORK, CACHE, VERSION_FILE, check_version, verify
++
+ CPU={0x01000007:'x86_64',0x0100000c:'arm64',7:'i386',12:'arm'}
+ KEYS=['System/Library/Kernels/kernel','usr/lib/dyld','bin/ls','usr/bin/uname','sbin/launchd',
+       'System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow',
+       'System/Library/CoreServices/Finder.app/Contents/MacOS/Finder',
+       'System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer']
++
++
+ def arch(cpu,sub):
+     if cpu==0x0100000c and sub&0xffffff==2:return 'arm64e'
+     return CPU.get(cpu,hex(cpu))
++
++
+ def slices(p):
+     if not p.is_file():return []
+     with p.open('rb') as fp:b=fp.read(4096)
+@@ -21,23 +30,67 @@ def slices(p):
+         return [arch(*struct.unpack_from('>II',b,8+i*stride)) for i in range(n)]
+     if magic in (0xcffaedfe,0xcefaedfe):return [arch(*struct.unpack_from('<II',b,4))]
+     return []
+-def main():
+-    ap=argparse.ArgumentParser()
+-    ap.add_argument('root',type=Path)
+-    ap.add_argument('--inventory',type=Path,help='existing full-tree file listing for a staged root')
+-    args=ap.parse_args()
+-    r=args.root.resolve()
+-    version=plistlib.loads((r/'System/Library/CoreServices/SystemVersion.plist').read_bytes())
+-    print('Source:',version['ProductName'],version['ProductVersion'],version['ProductBuildVersion'])
++
++
++def intel_efi(p):
++    if not p.is_file():return False
++    with p.open('rb') as f:
++        head=f.read(64)
++        if len(head)!=64 or head[:2]!=b'MZ':return False
++        f.seek(struct.unpack_from('<I',head,60)[0])
++        return f.read(6)==b'PE\0\0\x64\x86'
++
++
++def inspect(root,strict=False):
++    v=plistlib.loads((root/VERSION_FILE).read_bytes())
++    print('Source:',v['ProductName'],v['ProductVersion'],v['ProductBuildVersion'])
++    if strict:
++        check_version(root)
++        check_version(root/'System/Volumes/Preboot/Cryptexes/OS')
++        verify(root,'inputs.sha256')
++        verify(root,'desktop.sha256')
++        print('Pinned baseline:',LABEL)
+     missing=[]
+     for key in KEYS:
+-        names=slices(r/key)
++        names=slices(root/key)
+         print('/'+key,', '.join(names) or 'missing')
+         if 'x86_64' not in names:missing.append(Path(key).name)
+-    paths=(args.inventory.read_text().splitlines() if args.inventory else
+-           [str(p.relative_to(r)) for p in r.rglob('dyld_shared_cache_x86*') if p.is_file()])
+-    intel=[x for x in paths if Path(x).name in ('dyld_shared_cache_x86_64','dyld_shared_cache_x86_64h')]
+-    print('x86_64 dyld shared cache:',', '.join(intel) or 'missing')
+-    if not intel:missing.append('dyld_shared_cache_x86_64')
+-    print('Intel desktop prerequisites missing:',', '.join(missing) or 'none detected; boot not verified')
+-if __name__=='__main__':main()
++    ok=intel_efi(root/'System/Library/CoreServices/boot.efi')
++    print('boot.efi:', 'x86_64 PE' if ok else 'not found or wrong CPU')
++    if not ok:missing.append('boot.efi')
++    cache=root/CACHE
++    magic=None
++    if cache.is_file():
++        with cache.open('rb') as fp:magic=fp.read(16)
++    if magic==b'dyld_v1  x86_64\0':
++        print('Intel dyld cache:',CACHE)
++    else:missing.append('dyld_shared_cache_x86_64')
++    if missing:
++        print('Missing:',', '.join(missing))
++        if strict:raise ValueError('incomplete Intel baseline')
++    elif strict:
++        images=set((root/(CACHE+'.map')).read_text().splitlines())
++        needed={'/usr/lib/libSystem.B.dylib',
++                '/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation',
++                '/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit',
++                '/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/SkyLight'}
++        if not needed.issubset(images):
++            raise ValueError('missing cache map entries: '+', '.join(sorted(needed-images)))
++        print('Cache map: libSystem, CoreFoundation, AppKit, SkyLight')
++        print('30 pinned input files verified. Desktop port not implemented.')
++    else:print('Intel headers present; integrity and desktop boot not tested.')
++
++
++def main():
++    ap=argparse.ArgumentParser()
++    ap.add_argument('root',nargs='?',type=Path,default=WORK/'input')
++    ap.add_argument('--baseline',action='store_true')
++    args=ap.parse_args()
++    try:inspect(args.root.resolve(),args.baseline)
++    except (KeyError,OSError,ValueError,plistlib.InvalidFileException) as e:
++        print(f'Input rejected: {e}',file=sys.stderr)
++        return 4
++    return 0
++
++
++if __name__=='__main__':sys.exit(main())
+diff --git b/wsl-native/local/baseline.py b/wsl-native/local/baseline.py
+new file mode 100644
+index 0000000..aedefc5
+--- /dev/null
++++ b/wsl-native/local/baseline.py
+@@ -0,0 +1,38 @@
++# SPDX-License-Identifier: GPL-3.0-or-later
++"""Pin the Intel development inputs independently of WSM's ARM64 target."""
++import hashlib
++import plistlib
++from pathlib import Path
++
++SOURCE = Path(__file__).resolve().parent
++VERSION = '26.6.2'
++BUILD = '25G83'
++LABEL = f'macOS Tahoe {VERSION} ({BUILD}) / x86_64'
++WORK = Path.home() / 'wsm-x86' / 'tahoe-26' / BUILD
++VERSION_FILE = 'System/Library/CoreServices/SystemVersion.plist'
++CACHE = 'System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64'
++
++
++def check_version(root):
++    v = plistlib.loads((root / VERSION_FILE).read_bytes())
++    actual = (v.get('ProductName'), v.get('ProductVersion'), v.get('ProductBuildVersion'))
++    if actual != ('macOS', VERSION, BUILD):
++        raise ValueError(f'{LABEL} required; found {actual}')
++
++
++def listed(manifest):
++    for row in (SOURCE / manifest).read_text().splitlines():
++        digest, path = row.split()
++        if not path.startswith('input/') or '..' in Path(path).parts:
++            raise ValueError('invalid input path')
++        yield digest, path[6:]
++
++
++def verify(root, manifest):
++    for expected, rel in listed(manifest):
++        p = root / rel
++        if not p.resolve().is_relative_to(root.resolve()) or not p.is_file():
++            raise ValueError(f'missing local input: {rel}')
++        with p.open('rb') as f:
++            if hashlib.file_digest(f, 'sha256').hexdigest() != expected:
++                raise ValueError(f'{BUILD} hash mismatch: {rel}')
+diff --git a/wsl-native/local/deploy.sh b/wsl-native/local/deploy.sh
+index b6125ea..7ba3876 100644
+--- a/wsl-native/local/deploy.sh
++++ b/wsl-native/local/deploy.sh
+@@ -1,19 +1,27 @@
+ #!/bin/bash
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ set -euo pipefail
++umask 077
+ cd "$(dirname "$0")"
+ src=$PWD
+ export PATH=/mnt/c/Windows/System32:$PATH
+-work=$HOME/wsm-x86
++work=$(python3 -B -c 'from baseline import WORK; print(WORK)')
+ test "$(uname -m)" = x86_64
++# A failed input audit or link leaves both installed runtimes untouched.
++python3 -B audit.py --baseline | tee "$work/architecture.txt"
+ python3 -B native.py
+-python3 -B audit.py "$work/input" --inventory "$work/paths.txt" | tee "$work/native/architecture.txt"
+-cp "$work/build.json" "$work/native/"
++cp "$work"/{build.json,architecture.txt} "$src"/{inputs.sha256,desktop.sha256} "$work/native/"
+ cd "$work/native"
+-sha256sum echo hostname pwd uname true false printenv basename dirname yes what > SHA256SUMS
++files=(echo hostname pwd uname true false printenv basename dirname yes what architecture.txt build.json inputs.sha256 desktop.sha256)
++sha256sum "${files[@]}" > SHA256SUMS
++release=25G83-$(sha256sum SHA256SUMS | cut -c1-16)
+ win(){ wsl.exe -d WSM-Local -u root --cd / --exec "$@"; }
+-win /bin/sh -ec 'test "$(uname -m)" = x86_64; test ! -e /home/wsm/pid; mkdir -p /opt/wsm/native; chmod 755 /opt/wsm /opt/wsm/native' </dev/null
+-tar --mode='u+rwX,go+rX,go-w' --owner=0 --group=0 -cf - echo pwd hostname uname true false printenv basename dirname yes what architecture.txt build.json SHA256SUMS | win /usr/bin/tar -C /opt/wsm/native -xpf -
+-win /bin/dd of=/usr/local/bin/wsm.next <"$src/wsm"
+-win /bin/sh -ec 'chmod 755 /usr/local/bin/wsm.next; mv /usr/local/bin/wsm.next /usr/local/bin/wsm' </dev/null
+-wsl.exe -d WSM-Local --cd /home/wsm --exec /usr/local/bin/wsm --check </dev/null
++dest="/opt/wsm/releases/$release"
++win /bin/sh -ec 'test "$(uname -m)" = x86_64; test ! -e /home/wsm/pid; mkdir -p "$1"; chmod 755 "$1"' sh "$dest" </dev/null
++tar --mode='u+rwX,go+rX,go-w' --owner=0 --group=0 -cf - "${files[@]}" SHA256SUMS | win /usr/bin/tar -C "$dest" -xpf -
++# Bind the launcher to exactly the tested content-addressed directory.
++sed "s@^root=/opt/wsm/tahoe-25G83@root=$dest@" "$src/wsm" | win /bin/dd of=/usr/local/bin/wsm.next
++win /bin/chmod 755 /usr/local/bin/wsm.next </dev/null
++wsl.exe -d WSM-Local --cd /home/wsm --exec /usr/local/bin/wsm.next --check </dev/null
++win /bin/mv -f /usr/local/bin/wsm.next /usr/local/bin/wsm </dev/null
++printf 'Active: %s\n' "$dest"
+diff --git b/wsl-native/local/desktop.sha256 b/wsl-native/local/desktop.sha256
+new file mode 100644
+index 0000000..e8701aa
+--- /dev/null
++++ b/wsl-native/local/desktop.sha256
+@@ -0,0 +1,19 @@
++6151cb883e5b48d43a33d4d41956405a1cd502e0c8622319388d943e2cb804a1  input/System/Library/CoreServices/SystemVersion.plist
++24752389e1d97c9555dd153b644902fadd460dfbe1a166251876c67bbacb0810  input/bin/ls
++373fce2b3689c2113d5341a6bba735e9f970401ba64896c0a6379680192f1cdf  input/usr/lib/dyld
++7b636e967e77705d88aad9ad9ea9af627852d83686cd19ab4d94c6010cd67b09  input/sbin/launchd
++1542ae9efea6d3a212248446d610b677d66fec02da5a5bfacf2b1a67f544b47e  input/System/Library/Kernels/kernel
++39f2cc8ee84b52ae0252c86439ba81310fd19ded0578b2c2fa12f3171011b734  input/System/Library/CoreServices/boot.efi
++eafe4f56f691e284b87e18d4930d8c4b8a5bdfeda69151c7d6b49565c2c45c22  input/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow
++7179cf4ee3ce4ff6f220d8e477658372a38e03e72e2bed39db519b4c7519a5a8  input/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder
++69034a0706940371291761d62eb0734f8b6b78409f6e7887710116eb38d5c152  input/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer
++6151cb883e5b48d43a33d4d41956405a1cd502e0c8622319388d943e2cb804a1  input/System/Volumes/Preboot/Cryptexes/OS/System/Library/CoreServices/SystemVersion.plist
++a7e619e504e209a4c819386e61d56329f4354da3670381ab3862dabf10241c3a  input/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64
++4cdbd168b1375f5e881cc34006b549e44d7a2beb2aeb5b62d5cb734c4d0623ca  input/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.01
++b2446313d61a6252d3c1be4a96f3d1aa44e685af3c5dc112ff995576786ccbb4  input/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.02
++2f600570124cd9df03a8e0d0c65e0a451448228459ec50e5b520f0c98bb152d4  input/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.03
++c26c41203ec4c1a9737e2b062f6502aac8d8e91afa84821b356334b342e16add  input/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.04
++9dabb51eff932f1a91c6d9f4843bfc8007e42ab4fc4f6b2fdb608adde61999b8  input/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.05
++7a83875c648a78629747d1a235f7bef6024aba0110629703a72934d8a4c7c5c5  input/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.06
++9520121011e6f0b551d449b1ebc10fb9b424153d0150e27fa417eab83df508d0  input/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.atlas
++9e2bab27e0478a03d4728e0572b24beff6f619a1a07307b0537537e9bc80ecdd  input/System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.map
+diff --git a/wsl-native/local/inputs.sha256 b/wsl-native/local/inputs.sha256
+index 15ce2da..23932bf 100644
+--- a/wsl-native/local/inputs.sha256
++++ b/wsl-native/local/inputs.sha256
+@@ -1,11 +1,11 @@
+-d7879b0d088c1dd7a71c2909ed4df6a4d7002b01a0d3ccf67c071a4a11c8c01d  input/bin/echo
+-eac6059f072cfb6ff3eaf76d50d083a5733dd7bd4096f2d2d11903aa4cddc06d  input/bin/pwd
+-33ec8362f3939cde0f292572c8474ad937a0aff520ad1d1a80396325a012a081  input/bin/hostname
+-0d7233119152bf4785f3ef148abcab615f4a4ae3ee8b2f1e72eed51c35212db3  input/usr/bin/true
+-098caa8bea93c75c4e149e436626d535a1e00eaff72569194d170e0b95a50bad  input/usr/bin/false
+-cd64921fefa266e4e608abe4d1db976aacbc5c63d5af0e681460af58a1005794  input/usr/bin/uname
+-f5c8543daba1600272936484717c0261f88f4581ef8b516a1b12ba1326c5431e  input/usr/bin/dirname
+-192b040dbc93264442ad5833bd10c42b0086fada7c289b5c5c9ce2849713f7d2  input/usr/bin/basename
+-cb14c4f63109ed36d3c145bbfa831c7c31f0f80e9248109490254644f4822134  input/usr/bin/printenv
+-2dcb87b756e9d0e8079ed29043a82d428bd2d58bd0393a85afcd8b96995c196b  input/usr/bin/yes
+-598bfbd02f42b67e8f5163a2924a4988c8f4394a1fdc17bc021c8f9426541458  input/usr/bin/what
++d2d4d70e62f249417d70cd1cee1a9c623213ccfb6445c82d9de6b9021edacc27  input/bin/echo
++befa418785b42edf2fd8b07057422481d7fb7da70ff5a85d814b717c81f0c2b8  input/bin/pwd
++69ca02396963ad506b57ea62a247e6fdf91048bb4ba1920dd159347f42d9867e  input/bin/hostname
++875c7eea9c66c826091ede3cc44599311dc6818caf17f9e53d97c54c288842b2  input/usr/bin/true
++3f23eaf182a6d49e9f41b627944b05678faa20377f223cbf5927b90fcb9f2047  input/usr/bin/false
++e12b51fe01f02007b15dfd9ee72d273d553656fa75d2e2800e13ec7714c5d615  input/usr/bin/uname
++35b5b949264a6ca55a7d8dc6de11a450e1c433b71a27c52543ee85a409735e8b  input/usr/bin/dirname
++0a4b9ceb5157b027c0469ab91a1c30d885c763fdcf7dd18e9e555330061c5af7  input/usr/bin/basename
++e6918fbcf443143d045f96895210151ff16ba7fb4e8dc0f3854fe79fbf763d4d  input/usr/bin/printenv
++f4ac07a3cb2d40761b4a1490c7f28df48fe1b2b2d5cddd9f9f9472e62cf644c3  input/usr/bin/yes
++27b13abb3ed66e44b1bd856ef1629fc964fbaf398889299657a499f86c82a9ad  input/usr/bin/what
+diff --git a/wsl-native/local/native.py b/wsl-native/local/native.py
+index 341e825..b7009ae 100644
+--- a/wsl-native/local/native.py
++++ b/wsl-native/local/native.py
+@@ -1,16 +1,16 @@
+ # SPDX-License-Identifier: GPL-3.0-or-later
+-"""Link the local 26B131 Intel command slices as ELF; no CPU translator."""
++"""Link the pinned Tahoe Intel command slices as ELF; no CPU translator."""
+ import hashlib, json, os, platform, struct, subprocess, tempfile
+ from pathlib import Path
+ SRC = Path(__file__).resolve().parent
+-WORK = Path.home()/'wsm-x86'
++from baseline import LABEL, WORK, check_version, listed
+ SYMS = {('_'+s):s for s in """
+ err errx exit ferror fflush fwrite getenv getopt optind optarg printf
+ putchar putwchar mbtowc strlen strcmp strchr strrchr mbrlen puts dirname
+ getcwd gethostname memcmp memcpy write environ fprintf fopen fclose getc warn
+ __stack_chk_fail
+ """.split()}
+-SYMS.update({'_putwchar':'wsm_putwchar','___stack_chk_guard':'wsm_guard','___stdoutp':'stdout','___stderrp':'stderr',
++SYMS.update({'___error':'__errno_location','____chkstk_darwin':'wsm_stack_probe','_putwchar':'wsm_putwchar','___stack_chk_guard':'wsm_guard','___stdoutp':'stdout','___stderrp':'stderr',
+              '___stdinp':'stdin','_sysctl':'wsm_sysctl','_compat_mode':'wsm_compat_mode',
+              '_stat$INODE64':'wsm_identity','___mb_cur_max':'wsm_mb_cur_max',
+              '_sethostname':'wsm_no_sethostname','_setlocale':'wsm_locale','_basename':'__xpg_basename'})
+@@ -54,8 +54,9 @@ def relocations(fix,segs,base,data):
+     names=[]
+     for i in range(count):
+         meta=struct.unpack_from('<I',fix,imports+4*i)[0]
+-        require(meta&0x1ff==1,'only strong libSystem bindings supported')
++        require(meta&0xff==1,'only libSystem bindings supported')
+         key=fix[symbols+(meta>>9):].split(b'\0',1)[0].decode()
++        require(not meta&0x100 or key=='____chkstk_darwin','unknown weak binding: '+key)
+         require(key in SYMS,'unmapped import: '+key)
+         names.append(SYMS[key])
+     links={}
+@@ -118,7 +119,7 @@ def link(raw,name,folder):
+         lines.append('.section .note.GNU-stack,"",@progbits')
+         (d/'mac.S').write_text('\n'.join(lines)+'\n')
+         exe=folder/name
+-        subprocess.run(['gcc','-static','-O2','-fno-pie','-no-pie','-Wl,-z,noexecstack','-Wl,-T,'+str(SRC/'layout.ld'),str(SRC/'abi.c'),'mac.S','-o',str(exe)],cwd=d,check=True)
++        subprocess.run(['gcc','-static','-O2','-fno-pie','-no-pie','-Wl,-z,noexecstack','-Wl,-T,'+str(SRC/'layout.ld'),str(SRC/'abi.c'),str(SRC/'stack.S'),'mac.S','-o',str(exe)],cwd=d,check=True)
+         subprocess.run(['objcopy','--dump-section','.mac_text=text.verify',str(exe),'check.elf'],cwd=d,check=True)
+         actual=(d/'text.verify').read_bytes()
+         require(actual==buf[:parts[0][2]],'code not byte-identical')
+@@ -128,16 +129,17 @@ def link(raw,name,folder):
+ def main():
+     require(platform.machine()=='x86_64','build on x86-64')
+     os.umask(0o077)
++    check_version(WORK/'input')
++    print('Target:',LABEL)
+     out=WORK/'native'
+     out.mkdir(exist_ok=True)
+     report={}
+-    for row in (SRC/'inputs.sha256').read_text().splitlines():
+-        digest,rel=row.split()
+-        raw=(WORK/rel).read_bytes()
++    for digest,rel in listed('inputs.sha256'):
++        raw=(WORK/'input'/rel).read_bytes()
+         require(hashlib.sha256(raw).hexdigest()==digest,'unexpected source: '+rel)
+         name=Path(rel).name
+-        report[name]=link(raw,name,out)
++        report[name]=dict(link(raw,name,out),source=rel,input_sha256=digest)
+         print(name,report[name]['text_bytes'],'bytes of identical Intel __TEXT')
+-    (WORK/'build.json').write_text(json.dumps(report,indent=2)+'\n')
++    (WORK/'build.json').write_text(json.dumps(dict(baseline=LABEL,commands=report),indent=2)+'\n')
+ 
+ if __name__=='__main__':main()
+diff --git b/wsl-native/local/stack.S b/wsl-native/local/stack.S
+new file mode 100644
+index 0000000..4bccb4c
+--- /dev/null
++++ b/wsl-native/local/stack.S
+@@ -0,0 +1,30 @@
++/* SPDX-License-Identifier: GPL-3.0-or-later
++ * Darwin x86_64 stack probe: allocation length in RAX. Touch every
++ * intervening page without moving the caller's stack or modifying RAX.
++ */
++.text
++.globl wsm_stack_probe
++.type wsm_stack_probe,@function
++wsm_stack_probe:
++    pushq %r10
++    pushq %r11
++    leaq 24(%rsp),%r10
++    movq %rax,%r11
++    testq %r11,%r11
++    jz .Ldone
++.Lpage:
++    cmpq $4096,%r11
++    jbe .Llast
++    subq $4096,%r10
++    testb $0,(%r10)
++    subq $4096,%r11
++    jmp .Lpage
++.Llast:
++    subq %r11,%r10
++    testb $0,(%r10)
++.Ldone:
++    popq %r11
++    popq %r10
++    ret
++.size wsm_stack_probe,.-wsm_stack_probe
++.section .note.GNU-stack,"",@progbits
+diff --git a/wsl-native/local/stage-inputs.sh b/wsl-native/local/stage-inputs.sh
+index 6e111f6..5f9f9bb 100644
+--- a/wsl-native/local/stage-inputs.sh
++++ b/wsl-native/local/stage-inputs.sh
+@@ -1,23 +1,38 @@
+ #!/bin/bash
+ # SPDX-License-Identifier: GPL-3.0-or-later
+-# Extract the exact, allowlisted local command files; no network or CPU translation.
++# Verify an existing dataset, or copy only the 30 pinned files from a trusted mounted root.
+ set -euo pipefail
+ umask 077
+ cd "$(dirname "$0")"
+-src=$PWD
+-export PATH=/mnt/c/Windows/System32:$PATH
+-mkdir -p "$HOME/wsm-x86"
+-cd "$HOME/wsm-x86"
+-tmp=$(mktemp -d)
+-trap 'rm -f "$tmp/source.tar"; rmdir "$tmp"' EXIT
+-wsl.exe -d WSM-Local -u root --cd / --exec /bin/sh -ec '
+-    mount -t ext4 -o loop,ro,noload,nosuid,nodev,noexec /opt/wsm/macos-26B131.ext4 /mnt/source
+-    trap "cd /; umount /mnt/source" EXIT
+-    cd /mnt/source/data/root
+-    /usr/bin/tar -cf - bin/echo bin/hostname bin/pwd bin/ls usr/bin/true usr/bin/false usr/bin/uname usr/bin/dirname usr/bin/basename usr/bin/printenv usr/bin/what usr/bin/yes usr/lib/dyld sbin/launchd System/Library/Kernels/kernel System/Library/CoreServices/SystemVersion.plist System/Library/CoreServices/Finder.app/Contents/MacOS/Finder System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow
+-    /bin/busybox find . -name "dyld_shared_cache_x86*" -print >&2
+-' </dev/null > "$tmp/source.tar" 2>scan.log
+-grep '^\./.*dyld_shared_cache_x86' scan.log >paths.txt || test "$?" = 1
+-mkdir -p input
+-tar --no-same-owner -C input -xf "$tmp/source.tar"
+-sha256sum -c "$src/inputs.sha256"
++if (( $# == 0 )); then exec python3 -B audit.py --baseline; fi
++if (( $# != 1 )); then echo 'usage: stage-inputs.sh [absolute-macOS-root]' >&2; exit 2; fi
++python3 -B - "$1" <<'PY'
++import os, shutil, sys, tempfile
++from pathlib import Path
++from audit import inspect
++from baseline import WORK, listed, check_version
++root = Path(sys.argv[1])
++if not root.is_absolute():sys.exit('provide an absolute path')
++root = root.resolve()
++try:
++    check_version(root)
++except (OSError, ValueError) as e:
++    sys.exit(str(e))
++dest = WORK / 'input'
++if dest.exists():
++    if root == dest.resolve():inspect(root,True)
++    else:sys.exit(f'{dest} already exists; refusing to overwrite a baseline')
++else:
++    WORK.mkdir(parents=True,exist_ok=True)
++    with tempfile.TemporaryDirectory(dir=WORK) as tmp:
++        stage=Path(tmp)/'input'
++        for manifest in ('inputs.sha256','desktop.sha256'):
++            for _,rel in listed(manifest):
++                source=root/rel
++                if not source.resolve().is_relative_to(root) or not source.is_file():sys.exit(f'bad source: {rel}')
++                dst=stage/rel
++                dst.parent.mkdir(exist_ok=True,parents=True)
++                shutil.copyfile(source,dst)
++        inspect(stage,True)
++        stage.rename(dest)
++PY
+diff --git b/wsl-native/local/test_tahoe.py b/wsl-native/local/test_tahoe.py
+new file mode 100644
+index 0000000..724e77c
+--- /dev/null
++++ b/wsl-native/local/test_tahoe.py
+@@ -0,0 +1,56 @@
++# SPDX-License-Identifier: GPL-3.0-or-later
++import plistlib
++import struct
++import tempfile
++import unittest
++from pathlib import Path
++from audit import slices
++from baseline import BUILD, LABEL, VERSION, VERSION_FILE, WORK, CACHE, check_version, listed, verify
++from native import intel, parse
++
++
++class Tahoe(unittest.TestCase):
++    def test_release(self):
++        self.assertEqual((VERSION,BUILD),('26.6.2','25G83'))
++        self.assertIn('x86_64',LABEL)
++        check_version(WORK/'input')
++
++    def test_reject_old_or_mixed(self):
++        with tempfile.TemporaryDirectory() as td:
++            root=Path(td)
++            p=root/VERSION_FILE
++            p.parent.mkdir(parents=True)
++            for v,b in [('27.2.1','26B131'),('26.6.2','26B131'),('26.6','25G72')]:
++                p.write_bytes(plistlib.dumps(dict(ProductName='macOS',ProductVersion=v,ProductBuildVersion=b)))
++                with self.assertRaises(ValueError):check_version(root)
++
++    def test_pinned_commands(self):
++        verify(WORK/'input','inputs.sha256')
++        items=list(listed('inputs.sha256'))
++        self.assertEqual(len(items),11)
++        for _,rel in items:
++            p=WORK/'input'/rel
++            self.assertIn('x86_64',slices(p))
++            _,entry,_=parse(intel(p.read_bytes()))
++            self.assertGreater(entry,0)
++
++    def test_mismatch(self):
++        first=next(listed('inputs.sha256'))[1]
++        with tempfile.TemporaryDirectory() as td:
++            p=Path(td)/first
++            p.parent.mkdir(parents=True)
++            p.write_bytes(b'not a valid input')
++            with self.assertRaisesRegex(ValueError,'hash mismatch'):verify(Path(td),'inputs.sha256')
++
++    def test_arm_only(self):
++        data=struct.pack('>7I',0xcafebabe,1,0x100000c,2,28,0,0)
++        with self.assertRaisesRegex(ValueError,'x86_64 slice absent'):intel(data)
++
++    def test_cache_inventory(self):
++        names={path for _,path in listed('desktop.sha256')}
++        self.assertEqual(len(names),19)
++        for suffix in ('','.01','.02','.03','.04','.05','.06','.map','.atlas'):
++            self.assertIn(CACHE+suffix,names)
++
++
++if __name__=='__main__':unittest.main()
+diff --git a/wsl-native/local/wsm b/wsl-native/local/wsm
+index ff01ca8..cd3eb53 100644
+--- a/wsl-native/local/wsm
++++ b/wsl-native/local/wsm
+@@ -1,8 +1,13 @@
+ #!/bin/sh
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ set -eu
+-root=/opt/wsm/native
+ export PATH=/bin:/usr/bin
++root=/opt/wsm/tahoe-25G83
++if test "${1:-}" = --legacy; then
++    shift
++    root=/opt/wsm/native
++    echo 'Regression only: macOS 27.2.1 (26B131)' >&2
++fi
+ case "${1:---check}" in
+   --check)
+     cat "$root/architecture.txt"
+@@ -25,7 +30,7 @@ case "${1:---check}" in
+     ;;
+   --probe) exec "$root/uname" -srm ;;
+   --info) cat "$root/architecture.txt" ;;
+-  --desktop) cat "$root/architecture.txt" >&2; echo 'No native x86_64 desktop on this image.' >&2; exit 3 ;;
++  --desktop) cat "$root/architecture.txt" >&2; echo 'Desktop runtime not implemented. No CPU emulation fallback.' >&2; exit 3 ;;
+   *)
+     case "$1" in
+       run) shift;;
+@@ -38,7 +43,7 @@ case "${1:---check}" in
+     case "$name" in
+       uname|echo|pwd|hostname|true|false|printenv|basename|dirname|yes|what)
+         shift; exec "$root/$name" "$@";;
+-      *) echo 'Usage: wsm [--check|--probe|--info|--desktop|run COMMAND ...]' >&2; exit 2;;
++      *) echo 'Usage: wsm [--legacy] [--check|--probe|--info|--desktop|run COMMAND ...]' >&2; exit 2;;
+     esac
+     ;;
+ esac

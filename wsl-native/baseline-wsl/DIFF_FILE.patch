@@ -1,0 +1,1103 @@
+diff --git a/WSM-Adreno.cmd b/WSM-Adreno.cmd
+index 499757f..bc78517 100644
+--- a/WSM-Adreno.cmd
++++ b/WSM-Adreno.cmd
+@@ -3,7 +3,7 @@ setlocal
+ pushd "%~dp0" || exit /b 1
+ echo WSM - Adreno D3D12 scanout / Lavapipe Metal rendering
+ echo Local viewer http://127.0.0.1:18081/  -  one isolated session up to 30 min
+-wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v24/start_desktop.py %*
++wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py %*
+ set "rc=%errorlevel%"
+ popd
+ exit /b %rc%
+diff --git a/WSM-Finder.cmd b/WSM-Finder.cmd
+index 27a24bb..2ce8a39 100644
+--- a/WSM-Finder.cmd
++++ b/WSM-Finder.cmd
+@@ -3,7 +3,7 @@ setlocal
+ pushd "%~dp0" || exit /b 1
+ echo WSM - Finder    Local viewer: http://127.0.0.1:18081/
+ echo Keep this window open. The isolated session ends in 30 minutes.
+-wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v22/start_desktop.py %*
++wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --scanout legacy %*
+ set "rc=%errorlevel%"
+ popd
+ exit /b %rc%
+diff --git a/WSM-MetalD3D.cmd b/WSM-MetalD3D.cmd
+index 6cff886..6210ca9 100644
+--- a/WSM-MetalD3D.cmd
++++ b/WSM-MetalD3D.cmd
+@@ -8,7 +8,7 @@ echo Local viewer http://127.0.0.1:18081/  -  one isolated session up to 30 min
+ echo Ctrl+C stops only this session. Pass --manual for manual sign-in.
+ echo In a second terminal: WSM-MetalD3D.cmd --stats 15
+ :dispatch
+-wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v25/start_desktop.py --renderer adaptive --scanout legacy --hz 24 --workers 6 %*
++wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --scanout legacy --hz 24 --workers 6 %*
+ set "rc=%errorlevel%"
+ popd
+ exit /b %rc%
+diff --git a/gpu-ops/g3/v26/desktopctl.py b/gpu-ops/g3/v26/desktopctl.py
+index 38a1c28..566af72 100644
+--- a/gpu-ops/g3/v26/desktopctl.py
++++ b/gpu-ops/g3/v26/desktopctl.py
+@@ -7,10 +7,10 @@ import launch_wsl as lab
+ client=r"""
+ import json,sys,time,base64,hashlib,urllib.request as u
+ from pathlib import Path
+-root=Path('/tmp/wsm15panel')
++root=Path(sys.argv[1])
+ op,params=json.load(sys.stdin)
+ opener=u.build_opener(u.ProxyHandler({}))
+-origin='http://127.0.0.1:8080'
++origin='http://127.0.0.1:8081'
+ def get(p):return opener.open(origin+p,timeout=5)
+ if op=='finish':
+     assert root.is_dir() and not root.is_symlink()
+@@ -54,16 +54,14 @@ else:raise ValueError('unsupported check')
+ remote=r"""
+ from pathlib import Path
+ import json,subprocess as sp
+-assert Path.home().name.lower()=='huawei'
++import os
++assert os.getenv('WSL_DISTRO_NAME')=='WSM' and Path.home()==Path('/root')
+ p=Path.home()/'wsm/logs'/runid
+ assert p.resolve()==p
+ state=json.loads((p/'status.json').read_bytes())
+-assert state.get('stopped')==False and state['run']==runid and state['phase']=='boot' and state['volume']=='wsm-macos-data-g3-v10'
+-cid=state['container']
+-info=json.loads(sp.check_output(['docker','inspect',cid]))[0]
+-assert info['State']['Running'] and info['Id']==cid and info['Name']=='/'+runid and info['Image']==state['image']
+-assert any(m.get('Name')==state['volume'] and m['Destination']=='/data' and m['RW'] for m in info['Mounts'])
+-sp.run(['docker','exec','-i',cid,'python3','-c',client],input=request.encode(),check=True,timeout=20)
++assert state.get('stopped')==False and state['run']==runid and state['phase']=='boot' and state['volume']=='/data'
++assert (Path('/proc')/str(state['supervisor'])/'cwd').resolve()==p
++sp.run(['python3','-c',client,str(p/'tmp/wsm15panel')],input=request.encode(),check=True,timeout=20)
+ """
+ def main(runid,op,params):
+     if not re.fullmatch('wsm-g3-v26-[0-9]{8}-[0-9]{6}-[0-9a-f]{6}',runid):raise ValueError('invalid run id')
+@@ -77,7 +75,7 @@ def main(runid,op,params):
+         raise ValueError('wrong host')
+     request=json.dumps([op,params])
+     header='runid=%r\nclient=%r\nrequest=%r\n'%(runid,client,request)
+-    buf=sp.check_output([*cmd,'wsl.exe','-d','Ubuntu-24.04','--','python3','-'],input=(header+remote).encode(),timeout=36)
++    buf=sp.check_output([*cmd,'wsl.exe','-d','WSM','-u','root','--exec','python3','-'],input=(header+remote).encode(),timeout=36)
+     if op=='shot':
+         name,=params
+         if not re.fullmatch('[a-z0-9-]{1,50}',name):raise ValueError('invalid label')
+diff --git a/gpu-ops/g3/v26/launch_wsl.py b/gpu-ops/g3/v26/launch_wsl.py
+index 3319fe9..74ec3c3 100644
+--- a/gpu-ops/g3/v26/launch_wsl.py
++++ b/gpu-ops/g3/v26/launch_wsl.py
+@@ -22,7 +22,7 @@ REF = ROOT / 'ref/idroid-head'
+ REMOTE = "HUAWEI@192.168.5.247"
+ EXPECTED = "DESKTOP-FS5IFNH"
+ PATCHES = ("../v11-ipc-trace.patch", "login.patch", "fs/fs15.patch", "ipc/v15-ipc.patch", "lock16.patch","native.patch","refresh.patch")
+-TOOLS = ("render.py","panel_accel.py","runner.py", "cache.py", "autologin.py", "viewer.py", "shadow.py", "diagnosis.py", "frames/panel_capture.py", "fs/fs15.py", "ipc/ready_chain.py")
++TOOLS = ("render.py","panel_accel.py","runner.py", "autologin.py", "viewer.py", "shadow.py", "diagnosis.py", "frames/panel_capture.py", "fs/fs15.py", "ipc/ready_chain.py")
+ RESULTS = ("panel/screen-cost.jsonl","panel/metal-state.json","live-compiler.jsonl","panel/scene.jsonl","panel/webkit.jsonl","panel/webgl.jsonl","render.log","selftest.txt","panel/scanout.jsonl","status.json", "build.txt", "previous.json", "files.json", "ready.json",
+            "summary.json", "timeline.jsonl", "panel/summary.json", "panel/gate.json", "panel/desktop.jpg", "panel/controls.jsonl", "panel/events.jsonl",
+            "panel/process.jsonl", "panel/hid.jsonl", "panel/latest.jpg", "panel/first.jpg", "panel/a.jpg", "panel/b.jpg", "observations.log")
+@@ -32,23 +32,36 @@ import base64, hashlib, io, json, os, sys, subprocess, zipfile
+ from pathlib import Path
+ os.umask(0o077)
+ home = Path.home()
+-if home.name.lower() != 'huawei' or not (home/'wsm/logs').is_dir():
++if os.getenv('WSL_DISTRO_NAME')!='WSM' or home != Path('/root') or not (home/'wsm/logs').is_dir():
+     raise RuntimeError("unexpected remote WSL account or workspace")
+ folder = home / 'wsm/logs' / run_id
+ """
+ STAGE = r"""
+-blob = base64.b64decode(payload, validate=True)
+ if hashlib.sha256(blob).hexdigest() != digest:
+     raise RuntimeError("transfer digest mismatch")
+ folder.mkdir(mode=0o700)
+ os.environ.update(options)
++os.environ['WSM_SUPERVISOR']=str(os.getpid())
++os.chdir(folder)
+ with zipfile.ZipFile(io.BytesIO(blob)) as z:
+     for name in z.namelist():
+         if not (folder / name).resolve().is_relative_to(folder):
+             raise RuntimeError("unexpected archive name")
+         z.extract(name, folder)
+ print("WSM26: staged "+run_id, flush=True)
+-rc = subprocess.run([sys.executable, "-u", "runner.py", action], cwd=folder, input=fixture).returncode
++cmd = ["unshare","--mount","--pid","--fork","--kill-child","--mount-proc","tini","--",sys.executable, "-u", "runner.py", action]
++with subprocess.Popen(cmd,cwd=folder,stdin=subprocess.PIPE,start_new_session=True) as proc:
++    try:
++        proc.communicate(fixture)
++    except KeyboardInterrupt:
++        print('Ending this WSM session...',flush=True)
++        import time
++        panel=folder/'tmp/wsm15panel'
++        while proc.poll() is None and not panel.is_dir():
++            time.sleep(.2)
++        if panel.is_dir():(panel/'finish').touch()
++        proc.wait()
++    rc=proc.returncode
+ """
+ FETCH = r"""
+ for name in results:
+@@ -123,10 +136,6 @@ def bundle():
+             data=(ROOT/'MetalD3D/build/wsm'/adapter).read_bytes()
+             if not (data[:5]==b'\x7fELF\x02' and data[18:20]==b'\xb7\x00'):raise ValueError('ARM64 adapter required')
+             (root/'lvp-md.so').write_bytes(data)
+-        v14 = (HERE.parent/'g3-v14.py').read_bytes()
+-        if hashlib.sha256(v14).hexdigest() != 'c88b344f7585bb3a7cd33f0b577a059b6548c0ce09d91916800d6f4e654dbc0d':
+-            raise RuntimeError('unexpected v14 preflight code')
+-        (root/'baseline.py').write_bytes(v14)
+         out = io.BytesIO()
+         with zipfile.ZipFile(out, 'w', compression=zipfile.ZIP_DEFLATED) as z:
+             manifest = {}
+@@ -169,7 +178,7 @@ def program(run_id, action, data, manual=False):
+         settings['WSM_RENDERER']=os.environ.get('WSM_RENDERER','reference')
+         if settings['WSM_RENDERER'] not in ('reference','observe','inspect','stock','lab','training','adaptive','hardware','verify'):raise ValueError('unknown renderer')
+         pre+='options=%r\n'%settings
+-        pre += "fixture=%r\n" % (lab_fixture() if action=="run" and not manual else b"") + STAGE
++        pre += "fixture=%r\n" % (lab_fixture() if action=="run" and not manual else b"") + "blob = base64.b64decode(payload, validate=True)\n" + STAGE
+     return (pre + FETCH).encode('ascii')
+ 
+ 
+@@ -220,7 +229,7 @@ def main():
+     folder.mkdir(mode=0o700)
+     print("Target verified. Evidence directory:", folder, flush=True)
+     print("If interrupted, recover without rebooting: python3", __file__, "fetch --id", run_id, flush=True)
+-    with subprocess.Popen([*cmd, 'wsl.exe', '-d', 'Ubuntu-24.04', '--', 'python3', '-'],
++    with subprocess.Popen([*cmd, 'wsl.exe', '-d', 'WSM', '-u', 'root', '--exec', 'python3', '-'],
+                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as p:
+         p.stdin.write(payload)
+         p.stdin.close()
+diff --git b/gpu-ops/g3/v26/live_worker.py b/gpu-ops/g3/v26/live_worker.py
+new file mode 100644
+index 0000000..06537eb
+--- /dev/null
++++ b/gpu-ops/g3/v26/live_worker.py
+@@ -0,0 +1,289 @@
++#!/usr/bin/env python3
++# SPDX-License-Identifier: GPL-3.0-or-later
++"""Optional, bounded on-device compiler for one WSM session. No sockets or downloaded code.
++The WSL process reads only renderer-issued, fixed-size IDs. Inputs are compiler IR, never
++arbitrary HLSL from a page or filesystem paths supplied by a guest.
++"""
++
++import argparse
++import base64
++import hashlib
++import json
++import os
++import re
++import secrets
++import subprocess as sp
++import sys
++import tempfile
++import time
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
++from metald3d.wsm.cache import BinaryCache
++from metald3d.wsm.compile import Compiler, Refusal
++
++DXC = "1.10.2611.19"
++PIN = {
++    "dxc.exe": "9581432a05fb7c9402597220c5b7d2044d2cf1b1ec174db70e0a8a9927d9a80d",
++    "dxcompiler.dll": "679d7e3c1e47d52f7c15937e764f33bfeb10b871e4d42a188dc460ef57346d0b",
++    "dxil.dll": "4edb4040d96ecfb49a8bd5c208f04145142f847739f836e03903735fd9ae1f42",
++}
++REQUEST = re.compile(r"^\S+ md3d want rev=([1-9][0-9]{0,3}) vs=([0-9a-f]{64}) ps=([0-9a-f]{64})$")
++READ = r"""
++import os,stat,sys,json,base64,re
++dirfd=os.open('/tmp/md-ir',os.O_DIRECTORY|os.O_NOFOLLOW|os.O_RDONLY)
++items=[]
++for name in sys.argv[1:]:
++    if not re.fullmatch('[0-9a-f]{64}',name):raise ValueError()
++    fd=os.open(name+'.nir',os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=dirfd)
++    st=os.fstat(fd)
++    if not stat.S_ISREG(st.st_mode) or st.st_nlink!=1 or not 0<st.st_size<=180000:
++        os.close(fd);items.append(None);continue
++    with os.fdopen(fd,'rb') as f: raw=f.read(st.st_size)
++    if len(raw)!=st.st_size:raise ValueError()
++    items.append(base64.b64encode(raw).decode())
++print(json.dumps(items))
++"""
++
++
++def require(b, error):
++    if not b:
++        raise ValueError(error)
++
++
++def write_once(path, data):
++    if path.exists():
++        require(not path.is_symlink() and path.read_bytes() == data, "cache conflict")
++        return
++    part = path.with_name(path.name + ".tmp-" + secrets.token_hex(4))
++    with part.open("xb") as f:
++        f.write(data)
++    part.replace(path)
++
++
++def check_compiler(root):
++    require(root.is_absolute() and root == root.resolve(), "compiler root")
++    for name, h in PIN.items():
++        p = root / name
++        require(
++            p.is_file()
++            and not p.is_symlink()
++            and p.stat().st_size < 64 << 20
++            and hashlib.sha256(p.read_bytes()).hexdigest() == h,
++            "DXC integrity",
++        )
++    return root / "dxc.exe"
++
++
++def run_dxc(root, text, profile):
++    require(
++        profile in ["vs_6_0", "ps_6_0"] and text.isascii() and len(text) <= 512000 and "#" not in text,
++        "generated shader",
++    )
++    with tempfile.TemporaryDirectory(prefix="mdc-", dir=root.parent) as d:
++        path = Path(d)
++        src = path / "generated.hlsl"
++        dst = path / "generated.dxil"
++        src.write_text(text, encoding="ascii")
++        win = sp.check_output(["wslpath", "-w", str(path)], timeout=5, text=True).strip()
++        process = sp.run(
++            [
++                str(root / "dxc.exe"),
++                "-T",
++                profile,
++                "-E",
++                "main",
++                "-Ges",
++                "-Gis",
++                "-O3",
++                "-Qstrip_debug",
++                "-Qstrip_reflect",
++                "-Fo",
++                win + "\\generated.dxil",
++                win + "\\generated.hlsl",
++            ],
++            cwd=root,
++            timeout=20,
++            check=False,
++            stdin=sp.DEVNULL,
++            stdout=sp.DEVNULL,
++            stderr=sp.DEVNULL,
++        )
++        require(
++            process.returncode == 0
++            and dst.is_file()
++            and not dst.is_symlink()
++            and dst.stat().st_size <= 2 << 20,
++            "compile",
++        )
++        code = dst.read_bytes()
++        require(code.startswith(b"DXBC") and len(code) >= 32, "DXIL")
++        return code
++
++
++class Worker:
++    def __init__(self, folder, compiler):
++        self.folder = folder
++        self.compiler = compiler
++        check_compiler(compiler)
++        self.md = folder / "md"
++        self.state = json.loads((folder / "status.json").read_bytes())
++        st = self.state
++        require(os.getenv('WSL_DISTRO_NAME')=='WSM' and st['phase']=='boot'
++                and st['renderer']=='adaptive' and not st['stopped']
++                and st['run']==folder.name and st['volume']=='/data'
++                and self.md.samefile('/opt/wsm/md') and self.md.resolve()==self.md
++                and os.statvfs('/opt/wsm/md').f_flag & os.ST_RDONLY, 'private WSM renderer')
++        # Cache hits omit compilation, but never bypass the fresh on-device
++        # shadow comparisons. This directory is not mounted in the guest.
++        code = Path(__file__).resolve().parents[1] / "src/metald3d/wsm/compile.py"
++        version = hashlib.sha256(Path(__file__).read_bytes() + code.read_bytes()).hexdigest()
++        self.cache = BinaryCache(
++            folder.parent.parent / "metald3d-cache", version + st["image"] + st["volume"]
++        )
++        self.seen = set()
++
++    def translate(self, rev, vs, ps):
++        require(
++            re.fullmatch(r"[1-9][0-9]{0,3}", rev)
++            and all(re.fullmatch("[0-9a-f]{64}", k) for k in (vs, ps)),
++            "request",
++        )
++        if (self.md / "revision").read_text().strip() != rev:
++            return
++        key = vs + "-" + ps
++        dest = self.md / ("r" + rev)
++        bank = dest / "shaders"
++        ready = dest / "ready"
++        ready.mkdir(mode=0o700, exist_ok=True)
++        require(all(p.is_dir() and p == p.resolve() for p in (dest, bank, ready)), "cache path")
++        if any((ready / (key + suffix)).exists() for suffix in [".ok", ".no"]):
++            return
++        missing = [k for k in (vs, ps) if not (bank / (k + ".bind")).is_file()]
++        rc = "ok"
++        reason = None
++        hits = 0
++        start = time.monotonic()
++        try:
++            produced = []
++            uncached = []
++            for k in missing:
++                record = self.cache.get(k, k == vs)
++                if record is None:
++                    uncached.append(k)
++                else:
++                    produced.append((k, *record))
++            hits = len(produced)
++            values = []
++            missing = uncached
++            if missing:
++                output = sp.check_output(
++                    ["python3", "-I", "-B", "-", *missing],
++                    input=READ.encode(),
++                    stderr=sp.DEVNULL,
++                    timeout=9,
++                )
++                values = json.loads(output)
++                require(len(values) == len(missing), "IR count")
++            for k, encoded in zip(missing, values):
++                require(isinstance(encoded, str), "IR budget")
++                raw = base64.b64decode(encoded, validate=True)
++                require(0 < len(raw) <= 180000 and raw.isascii(), "IR size")
++                c = Compiler(raw.decode("ascii"))
++                require(c.vs == (k == vs), "stage")
++                text, bind = c.lower()
++                require(not c.binding.subpass, "input attachment")
++                binary = run_dxc(self.compiler, text, "vs_6_0" if c.vs else "ps_6_0")
++                self.cache.put(k, k == vs, binary, bind)
++                produced.append((k, binary, bind))
++            for k, binary, bind in produced:
++                write_once(bank / (k + ".dxil"), binary)
++                write_once(bank / (k + ".bind"), bind)
++            require(
++                all((bank / (k + suffix)).is_file() for k in (vs, ps) for suffix in (".bind", ".dxil")),
++                "publication",
++            )
++        except (
++            Refusal,
++            ValueError,
++            LookupError,
++            RecursionError,
++            ArithmeticError,
++            OSError,
++            sp.SubprocessError,
++        ) as exc:
++            rc = "no"
++            reason = type(exc).__name__
++            if str(exc) in (
++                "IR budget",
++                "input attachment",
++                "compile",
++                "DXIL",
++                "non-color output",
++                "IR size",
++                "stage",
++            ):
++                reason = str(exc)
++        write_once(ready / (key + "." + rc), b"MD1\n")
++        row = {
++            "revision": int(rev),
++            "vs": vs[:12],
++            "ps": ps[:12],
++            "compiled": len(missing) if rc == "ok" else 0,
++            "cached": hits if rc == "ok" else 0,
++            "result": rc,
++            "reason": reason,
++            "ms": round((time.monotonic() - start) * 1000, 2),
++        }
++        with (self.folder / "live-compiler.jsonl").open("a") as f:
++            print(json.dumps(row), file=f)
++        print(json.dumps(row), flush=True)
++
++    def serve(self, seconds):
++        deadline = time.monotonic() + seconds
++        with (self.folder / "render.log").open("r", encoding="ascii") as inp:
++            while time.monotonic() < deadline and len(self.seen) < 96:
++                line = inp.readline(4096)
++                if not line:
++                    if not seconds or (self.folder / "stop-compiler").exists():
++                        return
++                    time.sleep(0.12)
++                    continue
++                hit = REQUEST.fullmatch(line.strip())
++                if not hit or hit.groups() in self.seen:
++                    continue
++                self.seen.add(hit.groups())
++                self.translate(*hit.groups())
++
++    def once(self):
++        for line in (self.folder / "render.log").read_text("ascii").splitlines():
++            hit = REQUEST.fullmatch(line)
++            if hit and len(self.seen) < 96 and hit.groups() not in self.seen:
++                self.seen.add(hit.groups())
++                self.translate(*hit.groups())
++
++
++def main():
++    os.umask(0o077)
++    ap = argparse.ArgumentParser()
++    ap.add_argument("session", type=Path)
++    ap.add_argument("--compiler", type=Path, required=True)
++    ap.add_argument("--seconds", type=int, default=0)
++    args = ap.parse_args()
++    d = args.session
++    require(
++        0 <= args.seconds <= 1850
++        and d == d.resolve()
++        and d.parent == Path.home() / "wsm/logs"
++        and re.fullmatch("wsm-g3-v25-[0-9]{8}-[0-9]{6}-[0-9a-f]{6}", d.name),
++        "bounds",
++    )
++    worker = Worker(d, args.compiler)
++    if args.seconds:
++        worker.serve(args.seconds)
++    else:
++        worker.once()
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/gpu-ops/g3/v26/render.py b/gpu-ops/g3/v26/render.py
+index 836f49c..c3e1ab8 100644
+--- a/gpu-ops/g3/v26/render.py
++++ b/gpu-ops/g3/v26/render.py
+@@ -5,42 +5,34 @@ import os,subprocess as sp,hashlib
+ 
+ ENTRY = '/opt/idroid/docker/wsm-gpu-entrypoint.sh'
+ SOURCE_SHA = '927a23671d2ef295c28f1bc3dd149b12d3633a6cf8bf028ca4b47a4366f097c4'
+-def mount(folder,image,mounts):
++def configure(folder,bind):
+     mode = os.environ['WSM_RENDERER']
+-    if mode == 'reference': return
+-    if mode in ('inspect','stock','lab','training',*PRODUCTION):
+-        lib=folder/'lvp-md.so'
+-        target='/usr/lib/aarch64-linux-gnu/libvulkan_lvp.so'
+-        mounts.extend(['--mount',f'type=bind,src={lib},dst={target},readonly'])
+-        if mode in ('lab','training',*PRODUCTION):
+-            dest=folder/'md'
+-            if mode in PRODUCTION:
+-                if dest.is_symlink() or not (dest/'r1/libmetald3d.so').is_file():raise ValueError('missing D3D12 renderer')
+-                if mode=='adaptive' and not (DXC/'dxc.exe').is_file():raise RuntimeError('DXC not provisioned; use --renderer hardware for static mode')
+-            elif mode=='lab' and dest.exists():
+-                if dest.resolve()!=dest or (dest/'tune-opt-in').read_text()!='WSM26 experiment\n':
+-                    raise ValueError('Not a v26 calibration mount')
+-                dest.chmod(0o700)
+-            else:dest.mkdir(mode=0o700)
+-            mounts.extend(['--mount', f'type=bind,src={dest},dst=/opt/wsm/md,readonly', '-e','METALD3D_ENABLE=1'])
+-        if mode=='adaptive':
+-            # No guest-generated IR files in the persistent copy of an ordinary session.
+-            mounts.extend(['--tmpfs','/tmp/md-ir:rw,noexec,nosuid,nodev,size=67108864,mode=0700','-e','METALD3D_PROFILE=1'])
+-        if mode in ('inspect','training'):
+-            ir=folder/'ir'
+-            ir.mkdir(mode=0o700)
+-            mounts.extend(['--mount',f'type=bind,src={ir},dst=/tmp/md-ir','-e','METALD3D_PROFILE=1'])
+-        return
+-    if mode != 'observe': raise ValueError('unsupported renderer')
+-    data=sp.check_output(['docker','run','--rm','--pull=never','--network','none','--entrypoint','cat',image,ENTRY],timeout=20)
++    data=Path(ENTRY).read_bytes()
+     if hashlib.sha256(data).hexdigest()!=SOURCE_SHA:
+         raise ValueError('entrypoint digest changed')
+-    key=b'  "$GPU_HOST" -v --surface-ram '
+-    if data.count(key)!=1:raise ValueError('host launch site not unique')
+-    target=folder/'entrypoint.sh'
+-    data=data.replace(key,b'  "$GPU_HOST" -v --trace-draws --trace-pipelines --surface-ram ')
+-    target.write_bytes(data);target.chmod(0o700)
+-    mounts.extend(['--mount',f'type=bind,src={target},dst={ENTRY},readonly'])
++    if data.count(b'--listen-host 0.0.0.0')!=1:raise ValueError('unexpected listener')
++    data=data.replace(b'--listen-host 0.0.0.0',b'--listen-host 127.0.0.1')
++    if mode=='observe':
++        data=data.replace(b'"$GPU_HOST" -v --surface-ram ', b'"$GPU_HOST" -v --trace-draws --trace-pipelines --surface-ram ')
++    (folder/'entrypoint.sh').write_bytes(data)
++    if mode in ('reference','observe'):return
++    bind(folder/'lvp-md.so','/usr/lib/aarch64-linux-gnu/libvulkan_lvp.so')
++    if mode in ('lab','training',*PRODUCTION):
++        dest=folder/'md'
++        if mode in PRODUCTION:
++            if not (dest/'r1/libmetald3d.so').is_file():raise ValueError('missing D3D12 renderer')
++            if mode=='adaptive' and not (DXC/'dxc.exe').is_file():raise RuntimeError('DXC missing')
++        else:dest.mkdir(mode=0o700,exist_ok=True)
++        bind(dest,'/opt/wsm/md')
++        os.environ['METALD3D_ENABLE']='1'
++    if mode in ('inspect','training','adaptive'):
++        os.environ['METALD3D_PROFILE']='1'
++        if mode=='adaptive':
++            Path('/tmp/md-ir').mkdir()
++            sp.run(['mount','-t','tmpfs','-o','noexec,nosuid,nodev,size=64m,mode=0700','tmpfs','/tmp/md-ir'],check=True)
++        else:
++            (folder/'ir').mkdir()
++            bind(folder/'ir','/tmp/md-ir',False)
+ 
+ PRODUCTION=('adaptive','hardware','verify')
+ DXC=Path('/mnt/c/Users/HUAWEI/AppData/Local/WSM/MetalD3D/dxc-1.10.2611.19')
+@@ -90,12 +82,9 @@ def summarize(root,state):
+         raise RuntimeError("no guest draws offloaded")
+     if state.get('compiler_exit',0):raise RuntimeError("live worker failed")
+ 
+-def start_demos(folder,cid,announce):
+-    """Opt-in test pages in the disposable namespace, no host port forwarding."""
+-    cases=(("lab_page.py",8787),("lab_gl.py",8788),("lab_scene.py",8789))
+-    for source,port in cases:
+-        sp.run(['docker','exec','-d',cid,'python3','-B','-I','-c',(folder/source).read_text()],
+-               check=True,stdin=sp.DEVNULL,timeout=12)
++def start_demos(folder,jobs,announce):
++    for source in ('lab_page.py','lab_gl.py','lab_scene.py'):
++        jobs.append(sp.Popen(['python3','-B','-I',str(folder/source)],stdin=sp.DEVNULL))
+     test="""import urllib.request,time
+ opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+ for port in (8787,8788,8789):
+@@ -107,5 +96,5 @@ for port in (8787,8788,8789):
+         except OSError:time.sleep(.2)
+     else:raise SystemExit(2)
+ """
+-    sp.run(['docker','exec',cid,'python3','-I','-B','-c',test],check=True,timeout=24)
++    sp.run(['python3','-I','-B','-c',test],check=True,timeout=24)
+     announce('in guest Safari: 127.0.0.1:8787 (scroll), :8788 (WebGL2), :8789 (lights)')
+diff --git a/gpu-ops/g3/v26/runner.py b/gpu-ops/g3/v26/runner.py
+index fcfaabd..ca7fa8f 100644
+--- a/gpu-ops/g3/v26/runner.py
++++ b/gpu-ops/g3/v26/runner.py
+@@ -15,16 +15,22 @@ import sys
+ import threading
+ import time
+ from pathlib import Path
+-import baseline as old
++
+ from diagnosis import Collector, save, summarize
+-from fs import fs15
+ 
+ HERE = Path(__file__).resolve().parent
+ WEB = "/opt/idroid/docker/web-panel.py"
+ GUEST_KERNEL = "/usr/local/bin/ikernel"
+-OLD_LOG = "wsm-g3-v14-run-20261226-192712"
++BASE = Path("/opt/wsm/base")
+ CAPTURE_PATH = "/tmp/wsm15panel"
+-check = old.require
++TESTS = {"metalstep", "metaldev", "metaltri", "metalsurf", "metalfetch"}
++SERVERS = ("loginwindow", "WindowServer", "tccd", "trustd")
++ENV = ("RB_DISABLE_GPU", "CA_DISABLE_COMPUTE_BLUR", "CA_DISABLE_BACKDROP_COMPUTE",
++       "CA_DISABLE_COMPUTE_COPY_BASE_MIP", "CA_DISABLE_COMPUTE_DOWNSAMPLE_BLUR")
++
++def check(ok,message):
++    if not ok:raise RuntimeError(message)
++
+ 
+ 
+ def announce(s):
+@@ -77,125 +83,89 @@ def panel_with_seq(data):
+ def preflight(folder):
+     check(platform.machine().lower() in ('aarch64', 'arm64') and platform.system() == 'Linux',
+           'requires ARM64 Linux')
+-    check(os.getuid() != 0 and folder.parent == Path.home()/'wsm/logs', 'wrong execution directory')
++    check(os.getenv('WSL_DISTRO_NAME')=='WSM' and os.getuid()==0 and folder.parent==Path('/root/wsm/logs')
++          and Path('/proc/1/exe').resolve()==Path('/usr/bin/tini'), 'requires isolated WSM distro session')
++    check((BASE/'ready').is_file(),'WSM migration not complete')
+     check(shutil.disk_usage(folder).free > 8 << 30, 'insufficient space')
+-    for name, digest in json.loads((folder/'inputs.json').read_bytes())['files'].items():
+-        check(sha256(folder/name) == digest, 'staged source changed')
+-    prev = folder.parent/OLD_LOG
+-    check((prev/'g2out-v14-round').is_dir() and any((prev/'g2out-v14-round').iterdir()),
+-          'v14 archive missing')
+-    previous = prev/'container.log'
+-    if previous.exists():
+-        with previous.open('rb') as fp:
+-            identity = hashlib.file_digest(fp, 'md5').hexdigest()
+-        if identity == '6e01ba69c51d4d16327b32909c4c0526':
+-            save(folder/'previous.json', fs15.analyze(previous))
+-        else:
+-            announce('v14 digest mismatch, omitted historical analysis')
+-    state = old.preflight()
+-    check(state == 'sha256:63f4f6e9000d9ffa69f6741b43d7aff30c10cffd99948a4e19be59ab66bca34a',
+-          'unexpected diagnostic base image')
+-    check(old.docker('run', '--rm', '--pull=never', '--network', 'none', '--entrypoint', 'python3',
+-                     state, '-c', 'import PIL; print("ready")') == 'ready', 'image lacks Pillow')
+-    return state
++    for path in ('root/.system-volume','root/private/var/.data-volume','.wsm-v10-copy'):
++        check((Path('/data')/path).is_file(), 'incomplete WSM data: '+path)
++    files=json.loads((folder/'inputs.json').read_bytes())['files']
++    for name,digest in files.items():
++        check(sha256(folder/name)==digest,'staged source changed')
++    def sources(d):return {k:v for k,v in d.items() if k.startswith('src/')}
++    check(sources(files)==sources(json.loads((BASE/'inputs.json').read_bytes())['files']), 'ikernel source changed; rebuild required')
++    digest=sha256(BASE/'build/ikernel')
++    check(digest=='13a11ed951f2ad6bb9a66993ebf854848e7a92cb9bffea35ebdd3c23f2dc3e05','ikernel digest mismatch')
++    import PIL
++    return 'WSM:'+digest
+ 
+ 
+ def idle():
+-    for vol in (old.SOURCE, old.COPY):
+-        old.check_idle(vol)
+-    running = old.docker("ps", "--format", "{{.Names}} {{.Image}}").lower().splitlines()
+-    check(not any(row.startswith(('wsm-g3', 'wsm-mac', 'wsm-g2')) or 'wsm-idroid:' in row
+-                  for row in running), 'concurrent WSM run')
+-    with socket.socket() as s:
+-        # Docker's previous loopback connection can be in TIME_WAIT after a clean stop.
+-        s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+-        s.bind(('127.0.0.1', 8081))
+-        s.listen(1)  # still reject an active listener; never stop it
++    for port in (8081,27042):
++        with socket.socket() as sock:
++            sock.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
++            sock.bind(('127.0.0.1',port))
++            sock.listen(1)
++
++
++def bind(src,dst,readonly=True):
++    dst=Path(dst)
++    if not dst.exists():
++        if src.is_dir():dst.mkdir(parents=True)
++        else:dst.touch()
++    subprocess.run(['mount','--bind',str(src),str(dst)],check=True)
++    if readonly:subprocess.run(['mount','-o','remount,bind,ro',str(dst)],check=True)
++    check(dst.samefile(src),'bind mismatch')
+ 
+ 
+-def build(folder, image):
+-    prev=folder.parent/'wsm-g3-v26-20261227-125309-5fe7e5'
+-    def sources(d):
+-        return {k:v for k,v in json.loads((d/'inputs.json').read_bytes())['files'].items() if k.startswith('src/')}
+-    accepted=False
+-    if (prev/'status.json').is_file() and prev.resolve()==prev:
+-        oldstate=json.loads((prev/'status.json').read_bytes())
+-        accepted=oldstate.get('exit')==0 and oldstate.get('image')==image and oldstate.get('after_verified') and oldstate.get('stopped')
+-    if accepted and (prev/'build/ikernel').is_file() and sha256(prev/'build/ikernel')=='13a11ed951f2ad6bb9a66993ebf854848e7a92cb9bffea35ebdd3c23f2dc3e05' and sources(folder)==sources(prev):
+-        announce('same source, reusing verified v26 build')
+-        (folder/'build').mkdir()
+-        shutil.copy2(prev/'build/ikernel',folder/'build/ikernel')
+-        check(sha256(folder/'build/ikernel')=='13a11ed951f2ad6bb9a66993ebf854848e7a92cb9bffea35ebdd3c23f2dc3e05','copy mismatch')
+-    else:
+-        announce('compiling ikernel from isolated source')
+-        with (folder/'build.txt').open('xb') as log:
+-            for cmd in (["cmake", "-S", "src", "-B", "build", "-G", "Ninja", "-DCMAKE_BUILD_TYPE=RelWithDebInfo"],
+-                        ["cmake", "--build", "build", "--parallel", "4"]):
+-                subprocess.run(cmd, cwd=folder, check=True, stdout=log, stderr=subprocess.STDOUT, timeout=480)
+-    kernel = folder/'build/ikernel'
+-    with kernel.open('rb') as fp:
+-        header = fp.read(20)
+-    check(header.startswith(b'\x7fELF\x02\x01') and header[18:20] == b'\xb7\x00', 'not AArch64 ELF')
+-    web = folder/'web-panel.py' 
+-    original = subprocess.check_output(['docker', 'run', '--rm', '--pull=never', '--network', 'none',
+-                                        '--entrypoint', 'cat', image, WEB], timeout=90)
+-    web.write_bytes(panel_with_seq(original))
+-    mounts = ['--mount', f'type=bind,src={folder}/autologin.py,dst=/opt/wsm/autologin.py,readonly']
+-    for fn in ['panel.dxil','libwsm_panel.so','panel_accel.py','check-scanout']:
+-        if fn=='check-scanout':(folder/fn).chmod(0o700)
+-        mounts.extend(['--mount',f'type=bind,src={folder}/{fn},dst=/opt/wsm/{fn},readonly'])
+-    for src, dst in [(kernel, GUEST_KERNEL), (web, WEB)]:
+-        mounts.extend(['--mount', f'type=bind,src={src},dst={dst},readonly'])
+-    digests = old.docker('run', '--rm', '--pull=never', '--network', 'none', *mounts,
+-                         '--entrypoint', 'sha256sum', image, GUEST_KERNEL, WEB)
+-    check([s.split()[0] for s in digests.splitlines()] == [sha256(kernel), sha256(web)],
+-          'container bind verification failed')
+-    from render import mount
+-    mount(folder,image,mounts)
+-    use_metal=os.environ.get('WSM_RENDERER') in ('lab','hardware','verify','training','adaptive')
+-    if os.environ['WSM_SCANOUT']=='legacy' and not use_metal:return mounts
+-    for lib in [Path('/usr/lib/wsl/lib'),*sorted(Path('/usr/lib/wsl/drivers').glob('qcdx8280.inf_arm64_*'))]:
+-        if lib.is_dir() and not lib.is_symlink():
+-            mounts.extend(['--mount',f'type=bind,src={lib},dst={lib},readonly'])
+-    if os.environ['WSM_SCANOUT']=='adreno' or use_metal:
++def build(folder):
++    import render
++    tmp=folder/'tmp'
++    tmp.mkdir()
++    bind(tmp,'/tmp',False)
++    web=folder/'web-panel.py'
++    web.write_bytes(panel_with_seq(Path(WEB).read_bytes()))
++    bind(web,WEB)
++    bind(BASE/'build/ikernel',GUEST_KERNEL)
++    (folder/'check-scanout').chmod(0o700)
++    for name in ('autologin.py','panel.dxil','libwsm_panel.so','panel_accel.py','check-scanout'):
++        bind(folder/name,'/opt/wsm/'+name)
++    render.configure(folder,bind)
++    if os.environ['WSM_SCANOUT']=='adreno' or os.environ['WSM_RENDERER'] in ('lab','training',*render.PRODUCTION):
+         check(Path('/dev/dxg').is_char_device(),'WSL dxg missing')
+-        mounts.extend(['--device','/dev/dxg:rw'])
+-        with (folder/'selftest.txt').open('xb') as o:
+-            subprocess.run(['docker','run','--rm','--pull=never','--network','none',*mounts,
+-                        '--entrypoint','/opt/wsm/check-scanout',image,'/opt/wsm/panel.dxil','32'],
+-                        check=True,stdout=o,stderr=subprocess.STDOUT,timeout=45)
++        with (folder/'selftest.txt').open('xb') as out:
++            subprocess.run(['/opt/wsm/check-scanout','/opt/wsm/panel.dxil','32'],check=True,stdout=out,stderr=subprocess.STDOUT,timeout=45)
+         check('ADRENO_PASS' in (folder/'selftest.txt').read_text(),'failed hardware check')
+         announce('Adreno compute device self-test passed; this is not a guest draw')
+-    return mounts
+ 
+ 
+-def archive(folder, image, kind):
+-    # No guest output is exported over SSH. Preserve the directory locally on each side of a boot.
+-    with (folder/f'g2out-{kind}.tar').open('xb') as target:
+-        subprocess.run(['docker', 'run', '--rm', '--pull=never', '--network', 'none', '--entrypoint', 'tar',
+-                        *old.mounted(old.COPY), image, '-C', '/data/root', '-cf', '-', 'g2out'],
+-                       stdout=target, check=True, timeout=90)
++def archive(folder,kind):
++    subprocess.run(['tar','-C','/data/root','-cf',str(folder/f'g2out-{kind}.tar'),'g2out'],check=True,timeout=90)
+ 
+ 
+-def sample(cid, target):
+-    data = subprocess.run(['docker', 'exec', '-i', cid, 'python3', '-', '_inside', target],
+-                          input=Path(old.__file__).read_bytes(), stdout=subprocess.PIPE,
+-                          timeout=15, check=True).stdout
+-    return json.loads(data)
++def sample():
++    rows=[]
++    for p in Path('/proc').glob('[0-9]*'):
++        try:
++            name=(p/'comm').read_text().strip()
++            if name in TESTS | set(SERVERS) | {'logind'}:
++                rows.append(dict(name=name,pid=int(p.name)))
++        except OSError:continue
++    return rows
+ 
+ 
+-def monitor(folder, cid, pump, attached, cap):
++def monitor(folder, pump, attached, cap):
+     start = time.monotonic()
+     early = True
+     schedule = collections.deque([(11, 'snapshot'), (17, 'loginwindow'), (21, 'WindowServer'), (25, 'tccd'),
+                                   (62, 'trustd'), (70, 'loginwindow'), (76, 'WindowServer'),
+                                   (82, 'tccd'), (94, 'snapshot'), (165, 'snapshot'), (245, 'snapshot'), (370, 'snapshot')])
+     sent = collections.Counter()
+-    pids = {name: set() for name in old.SERVERS}
++    pids = {name: set() for name in SERVERS}
+     with (folder/'timeline.jsonl').open('x', encoding='utf8') as out:
+         while (t := time.monotonic() - start) < 1810:
+             if cap.poll() is not None: break
+-            check(attached.poll() is None and pump.failed is None, 'trace or container exited early')
++            check(attached.poll() is None and pump.failed is None, 'trace or guest exited early')
+             if not early and (pump.early.is_set() or t >= 15):
+                 target = 'trustd'
+                 early = True
+@@ -205,11 +175,11 @@ def monitor(folder, cid, pump, attached, cap):
+                 time.sleep(0.15)
+                 continue
+             if target!='snapshot':continue
+-            rows = sample(cid, target)
++            rows = sample()
+             item = dict(seconds=round(t, 3), target=target, trigger=pump.early.is_set(), processes=rows)
+             print(json.dumps(item), file=out, flush=True)
+             for r in rows:
+-                check(r['name'] not in old.TESTS, 'unexpected G2 workload')
++                check(r['name'] not in TESTS, 'unexpected G2 workload')
+                 if r['name'] in pids:
+                     pids[r['name']].add(r['pid'])
+                 if r.get('dump') == 'sent':
+@@ -222,93 +192,92 @@ def monitor(folder, cid, pump, attached, cap):
+                 pids={k: sorted(v) for k, v in pids.items()})
+ 
+ 
+-def boot(folder, image, mounts, state):
++def boot(folder, image, state):
+     idle()
+-    archive(folder, image, 'prior')
++    archive(folder,'prior')
+     flags = "--log frames --only WindowServer"
+     rb_gpu=os.environ.get('WSM_RENDERBOX')=='gpu'
+-    flags += ''.join(' --system-env '+v+('=0' if rb_gpu and v=='RB_DISABLE_GPU' else '=1') for v in old.ENV)
++    flags += ''.join(' --system-env '+v+('=0' if rb_gpu and v=='RB_DISABLE_GPU' else '=1') for v in ENV)
+     state['renderbox']='gpu' if rb_gpu else 'compat'
+     if os.environ['WSM_XFER']=='ring' and os.environ['WSM_SCANOUT']!='legacy':
+         flags += ' --panel-socket /tmp/wsm24.sock'
+     env = ["WSM_RENDERER="+os.environ["WSM_RENDERER"],"WSM_XFER="+os.environ['WSM_XFER'],"WSM_PROFILE=macos", "WSM_GPU=lavapipe", "LP_NUM_THREADS="+os.environ["LP_NUM_THREADS"], "WSM_SURFACE_RAM=1024",
+            "WSM_PANEL=1280x800@128", "IDROID_REFRESH="+os.environ["WSM_HZ"],"WSM_SCANOUT="+os.environ["WSM_SCANOUT"], "IDROID_ARGS="+flags]
+-    old.check_idle(old.COPY)
+-    check(old.helper(image, 'check')['isolated'], 'lost v10 isolation')
+-    refvol = 'wsm-macos-data'
+-    old.check_idle(refvol)
+-    check(old.docker('volume','inspect','--format','{{.Name}}',refvol)==refvol,'reference unavailable')
+-    shadow = folder/'ocsp-shadow'
++    shadow=folder/'ocsp-shadow'
+     shadow.mkdir(mode=0o700)
+-    dst = '/data/root/private/var/protected/trustd/private/FFFFEEEE-DDDD-CCCC-BBBB-AAAA0000011A'
+-    result = subprocess.check_output(['docker','run','--pull=never','--rm','--network','none','--read-only',
+-              *old.mounted(old.COPY), '--mount','type=volume,src='+refvol+',dst=/ref,readonly,volume-nocopy',
+-              '--mount',f'type=bind,src={shadow},dst=/shadow','-i','--entrypoint','python3',image,'-'],
+-              input=(folder/'shadow.py').read_bytes(),timeout=75).decode().strip()
+-    announce(result)
+-    state['ocsp_shadow'] = result
+-    mounts.extend(['--mount',f'type=bind,src={shadow},dst={dst}'])
+-    from cache import seed
+-    cache=seed(folder,image,announce)
+-    state['warm_cache']=bool(cache)
+-    if cache: mounts.extend(['--mount',f'type=bind,src={cache},dst=/root/.cache'])
+-    cid = old.docker('create', '--pull=never', '--name', folder.name, '--platform', 'linux/arm64',
+-                     '--restart=no', '--security-opt', 'seccomp=unconfined', '--log-driver', 'none',
+-                     *[word for item in env for word in ['-e', item]], *old.mounted(old.COPY, False),
+-                     *mounts, '-p', '127.0.0.1:8081:8080', image)
+-    state.update(container=cid, volume=old.COPY, env=env, stopped=False, kernel=sha256(folder/'build/ikernel'),
+-                 panel=sha256(folder/'web-panel.py'), inputs=sha256(folder/'inputs.json'))
++    state['ocsp_shadow']=subprocess.check_output(['python3','shadow.py'],text=True,timeout=75).strip()
++    bind(shadow,'/data/root/private/var/protected/trustd/private/FFFFEEEE-DDDD-CCCC-BBBB-AAAA0000011A',False)
++    state.update(volume='/data',env=env,stopped=False,kernel=sha256(BASE/'build/ikernel'),
++                 panel=sha256(folder/'web-panel.py'),inputs=sha256(folder/'inputs.json'),
++                 supervisor=int(os.environ['WSM_SUPERVISOR']))
+     save(folder/'status.json', state)
+     pump = Collector()
+     attached = cap = thread = job = None
+     import render
++    demos=[]
++    guest_env=dict(os.environ,IDROID_PANEL_BIND='127.0.0.1',IDROID_WEB_PORT='8081',IDROID_DATA='/data')
++    guest_env.update(item.split('=',1) for item in env)
++    guest_env.pop('WSL_INTEROP',None)
+     try:
+-        attached = subprocess.Popen(['docker', 'start', '-a', cid], stdout=subprocess.PIPE,
+-                                    stderr=subprocess.STDOUT, bufsize=1 << 18)
++        attached = subprocess.Popen(['unshare','--pid','--fork','--kill-child','--mount-proc',
++                                     'tini','-g','--','bash','entrypoint.sh'], stdout=subprocess.PIPE,
++                                    stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,env=guest_env,bufsize=1 << 18)
+         thread = threading.Thread(target=pump.pump, args=(attached.stdout, folder/'observations.log'), daemon=True)
+         thread.start()
+-        for i in range(35):
+-            if old.docker('inspect', '-f', '{{.State.Running}}', cid) == 'true':
+-                break
+-            check(attached.poll() is None, "start failed")
+-            time.sleep(.25)
+-        else:
+-            raise RuntimeError("start timed out")
+         job=render.worker_start(folder,state,announce)
+         state['demo']=os.environ.get('WSM_DEMO')=='1'
+-        if state['demo']:render.start_demos(folder,cid,announce)
++        if state['demo']:render.start_demos(folder,demos,announce)
+         fixture=sys.stdin.buffer.read(7)
+         state['login_mode']='fixture' if fixture else 'manual'
+         save(folder/'status.json',state)
+-        cap = subprocess.Popen(['docker', 'exec', '-i', cid, 'python3', '-B','-c',
++        cap = subprocess.Popen(['python3', '-B','-c',
+                                (folder/'frames/panel_capture.py').read_text(), CAPTURE_PATH,
+-                               '--port','8080','--seconds','1800'],stdin=subprocess.PIPE,stdout=subprocess.DEVNULL)
++                               '--port','8081','--seconds','1800'],stdin=subprocess.PIPE,stdout=subprocess.DEVNULL)
+         cap.stdin.write(fixture)
+         cap.stdin.close()
+         del fixture
+         announce('MateBook http://127.0.0.1:8081/ | '+state['login_mode']+' | bounded to 30 minutes')
+-        state['sampling'] = monitor(folder, cid, pump, attached, cap)
++        state['sampling'] = monitor(folder, pump, attached, cap)
+         check(cap.wait(timeout=8) in (0, 2), 'panel collector failed')
+         with (folder/'frames/panel_capture.py').open('rb') as code:
+-            verified = subprocess.run(['docker', 'exec', '-i', cid, 'python3', '-', CAPTURE_PATH, '--verify'],
++            verified = subprocess.run(['python3', '-', CAPTURE_PATH, '--verify'],
+                                       stdin=code, stdout=subprocess.PIPE, timeout=15)
+         check(verified.returncode == cap.returncode, 'frame recheck mismatch')
+     finally:
+         render.worker_stop(folder,job,state)
+-        subprocess.run(['docker', 'stop', '-t', '15', cid], stdout=subprocess.DEVNULL, check=True, timeout=45)
+-        state['stopped'] = old.docker('inspect', '-f', '{{.State.Running}}', cid) == 'false'
+-        check(state['stopped'], 'test container did not stop')
+-        if cap is not None:
+-            cap.wait(timeout=10)
++        for proc in demos:
++            proc.terminate()
++            proc.wait(timeout=5)
+         if attached is not None:
+-            attached.wait(timeout=10)
++            # Signal this guest's namespace init, not the WSL distro or the collector.
++            # If launchd ignores TERM, reaping PID 1 also reaps its detached services.
++            children=Path(f'/proc/{attached.pid}/task/{attached.pid}/children')
++            if attached.poll() is None:
++                with contextlib.suppress(ProcessLookupError,FileNotFoundError):
++                    for pid in children.read_text().split():
++                        fd=os.pidfd_open(int(pid))
++                        try:
++                            if pid in children.read_text().split():
++                                signal.pidfd_send_signal(fd,signal.SIGTERM)
++                        finally:os.close(fd)
++            try:
++                attached.wait(timeout=15)
++                state['shutdown']='term'
++            except subprocess.TimeoutExpired:
++                attached.kill()  # --kill-child is scoped to this one nested namespace
++                attached.wait(timeout=10)
++                state['shutdown']='namespace-reaped'
+             thread.join(timeout=10)
+-            check(not thread.is_alive() and not pump.failed, 'trace collector incomplete')
+-        old.check_idle(old.COPY)
+-        archive(folder, image, 'after')
+-        check(old.preflight() == image, 'baseline changed during test')
+-        state['after_verified'] = True
+-    old.docker('cp', cid+':'+CAPTURE_PATH, str(folder/'panel'))
++            check(not thread.is_alive() and not pump.failed,'trace collector incomplete')
++            idle()
++            state['stopped']=True
++        if cap is not None and cap.poll() is None:
++            cap.terminate()
++            cap.wait(timeout=10)
++        archive(folder,'after')
++        check(preflight(folder)==image,'baseline changed during test')
++        state['after_verified']=True
++    (folder/'tmp/wsm15panel').rename(folder/'panel')
+     panel = json.loads((folder/'panel/summary.json').read_bytes())
+     summary = summarize(folder)
+     summary.update(panel=panel, stream=dict(pump.stats))
+@@ -349,13 +318,13 @@ def main(folder, action):
+             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+             image = state['image'] = preflight(folder)
+             idle()
++            state['phase']='build'
++            build(folder)
+             if action == 'audit':
+                 state.update(exit=0, phase='audited')
+             elif action == 'run':
+-                state['phase'] = 'build'
+-                mounts = build(folder, image)
+                 state['phase'] = 'boot'
+-                state.update(exit=boot(folder, image, mounts, state), phase='captured')
++                state.update(exit=boot(folder, image, state), phase='captured')
+         except Exception as exc:
+             state['error'] = type(exc).__name__
+             if isinstance(exc, (RuntimeError, OSError, ValueError)):
+diff --git a/gpu-ops/g3/v26/shadow.py b/gpu-ops/g3/v26/shadow.py
+index 2795dcb..26f8bd3 100644
+--- a/gpu-ops/g3/v26/shadow.py
++++ b/gpu-ops/g3/v26/shadow.py
+@@ -5,7 +5,7 @@ from pathlib import Path
+ rel='root/private/var/protected/trustd/private/FFFFEEEE-DDDD-CCCC-BBBB-AAAA0000011A'
+ src=Path('/data')/rel
+ ref=Path('/ref')/rel
+-out=Path('/shadow')
++out=Path.cwd()/'ocsp-shadow'
+ key='user.idroid.owner'
+ expected=bytes.fromhex('1a0100001a010000')
+ assert src.resolve()==src and ref.resolve()==ref and not list(out.iterdir())
+diff --git a/gpu-ops/g3/v26/stage.py b/gpu-ops/g3/v26/stage.py
+index 70e5eab..2de1d7a 100644
+--- a/gpu-ops/g3/v26/stage.py
++++ b/gpu-ops/g3/v26/stage.py
+@@ -52,7 +52,7 @@ def stage(repo,out,mode):
+                 data=compiler.read_bytes()
+                 if hashlib.sha256(data).hexdigest()!=COMPACT_COMPILER:
+                     raise ValueError('Unexpected compact binding compiler')
+-            else:data=source.read_bytes()
++            else:data=(Path(__file__).with_name('live_worker.py') if source.name=='live_worker.py' else source).read_bytes()
+             compile(data,str(source),'exec')
+             dst=out/'worker'/source.relative_to(repo)
+             dst.parent.mkdir(exist_ok=True,parents=True)
+diff --git b/wsl-native/README.md b/wsl-native/README.md
+new file mode 100644
+index 0000000..b0cce42
+--- /dev/null
++++ b/wsl-native/README.md
+@@ -0,0 +1,19 @@
++# MateBook · WSM 原生 WSL 2
++
++在 MateBook Windows 终端直接运行，无需开发机、SSH 或 Docker：
++
++```powershell
++wsl.exe -d WSM --exec /usr/local/bin/wsm --check
++wsl.exe -d WSM --exec /usr/local/bin/wsm --hz 60
++```
++
++在 MateBook 浏览器打开 http://127.0.0.1:8081/ 手动登录。Ctrl+C 正常结束本次会话并保存日志。最长 30 分钟。可改为 --hz 120，表示目标刷新率，不是实测帧率。不要同时启动两次。仅在异常卡死时用 `wsl --terminate WSM`，这会中断发行版内所有任务。
++
++开发机 D:\WSM 下原有六个 CMD 仍可使用；开发机的 Ubuntu-24.04 只运行 Python 调度和 SSH 转发，客体运行在 MateBook 的 WSM 中。开发机浏览器使用 http://127.0.0.1:18081/ 。要使用 G10 原生接收端，继续用 WSM-MateBook-120.cmd 启动。旧 v22/v24/v25 实验脚本及 Docker 专用诊断工具不是新启动入口。
++
++## 安装与数据
++
++- 本机已迁移时**不要重跑迁移**。在原 MateBook 的 Ubuntu-24.04 中执行 `bash migrate.sh` 仅供首次安装，必须先停旧会话。一次性从固定镜像、已验证的 ARM64 ikernel、原客体卷及参考目录创建 WSM。保留原卷；后续读写互不同步。迁移期间不要启动旧版。
++- 开发机在 D:\WSM 执行 `wsl -d Ubuntu-24.04 -- python3 -B wsl-native/install.py` 更新发行版内独立入口。该入口使用预装的紧凑渲染包；保留 MateBook 的 Windows Adreno 驱动和本机 DXC 目录。修改 ikernel 源码需要重新构建并更新匹配清单。
++- 发行版存放在 MateBook 的 %LOCALAPPDATA%\WSM\Distro，客体在 /data，日志在 /root/wsm/logs。独立发行版运行 root 进程，不是安全沙箱。只运行可信客体。备份时先正常退出，再在 MateBook 用 `wsl --terminate WSM` 和 `wsl --export WSM X:\Backup\WSM.tar`（换成容量充足的私有路径）。导出包包含客体数据，不要公开分发。
++- ROLLBACK.sh 用于恢复开发机启动源码副本，不注销发行版，不删除或合并客体盘。
+diff --git b/wsl-native/install.py b/wsl-native/install.py
+new file mode 100644
+index 0000000..5a07e28
+--- /dev/null
++++ b/wsl-native/install.py
+@@ -0,0 +1,52 @@
++#!/usr/bin/env python3
++"""Install a standalone desktop launcher in the migrated MateBook WSM distro."""
++import base64,hashlib,os,subprocess,sys
++from pathlib import Path
++
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'gpu-ops/g3/v26'))
++import launch_wsl as lab
++
++LOCAL = r'''
++import argparse,os,time,signal
++ap=argparse.ArgumentParser(description='WSM desktop | http://127.0.0.1:8081/ | manual sign-in')
++ap.add_argument('--check',action='store_true',help='verify the package and Adreno without booting')
++ap.add_argument('--hz',type=int,default=60,choices=(24,30,45,60,90,120))
++args=ap.parse_args()
++run_id=time.strftime('wsm-g3-v26-%Y%m%d-%H%M%S-')+os.urandom(3).hex()
++action='audit' if args.check else 'run'
++fixture=b''
++options=dict(WSM_HZ=str(args.hz),WSM_SCANOUT='adreno',WSM_XFER='ring',WSM_RENDERER='adaptive',
++             WSM_RENDERBOX='compat',LP_NUM_THREADS='6',WSM_DEMO='0')
++'''
++INSTALL = r'''
++import os,base64,hashlib
++from pathlib import Path
++if os.environ.get('WSL_DISTRO_NAME')!='WSM' or not Path('/opt/wsm/base/ready').is_file():
++    raise RuntimeError('WSM has not been migrated')
++os.umask(0o077)
++data=base64.b64decode(payload,validate=True)
++if hashlib.sha256(data).hexdigest()!=digest:raise RuntimeError('package digest mismatch')
++for path,content,mode in [(Path('/opt/wsm')/(digest+'.zip'),data,0o600),
++                          (Path('/usr/local/bin/wsm'),launcher.encode(),0o700)]:
++    tmp=path.with_name(path.name+'.new')
++    tmp.write_bytes(content)
++    tmp.chmod(mode)
++    tmp.replace(path)
++print('Installed /usr/local/bin/wsm',digest)
++'''
++def main():
++    cmd=['ssh','-T','-o','StrictHostKeyChecking=yes','-o','BatchMode=yes','-o','ConnectTimeout=10',lab.REMOTE]
++    if subprocess.check_output(cmd+['hostname']).decode().strip().upper()!=lab.EXPECTED:
++        raise RuntimeError('Unexpected MateBook')
++    os.environ.update(WSM_RENDERER='adaptive',WSM_PRESET='compact',WSM_SCHEDULE='hybrid',WSM_SCANOUT='adreno',
++                      WSM_XFER='ring',WSM_NATIVE_WINDOW='0',WSM_DEMO='0')
++    data=lab.bundle()
++    digest=hashlib.sha256(data).hexdigest()
++    launcher=('#!/usr/bin/python3 -I\n'+LOCAL+lab.HEADER+f'digest={digest!r}\n'
++              +"blob=(Path('/opt/wsm')/(digest+'.zip')).read_bytes()\n"+lab.STAGE+
++              "\nprint((folder/'status.json').read_text(),flush=True)\nsys.exit(rc)\n")
++    compile(launcher,'wsm','exec')
++    program=f'payload={base64.b64encode(data)!r}\ndigest={digest!r}\nlauncher={launcher!r}\n'+INSTALL
++    subprocess.run(cmd+['wsl.exe','-d','WSM','-u','root','--exec','python3','-'],input=program.encode(),check=True)
++
++if __name__=='__main__':main()
+diff --git b/wsl-native/migrate.sh b/wsl-native/migrate.sh
+new file mode 100644
+index 0000000..7fae0ed
+--- /dev/null
++++ b/wsl-native/migrate.sh
+@@ -0,0 +1,36 @@
++#!/bin/bash
++# One-time migration on the MateBook, from the original Ubuntu-24.04.
++set -euo pipefail
++test "$(hostname | tr a-z A-Z)" = DESKTOP-FS5IFNH
++test "$(uname -m)" = aarch64
++image=sha256:63f4f6e9000d9ffa69f6741b43d7aff30c10cffd99948a4e19be59ab66bca34a
++vol=wsm-macos-data-g3-v10
++src=$(docker volume inspect -f '{{.Mountpoint}}' "$vol")
++old=$HOME/wsm/logs/wsm-g3-v26-20261227-125309-5fe7e5
++echo "13a11ed951f2ad6bb9a66993ebf854848e7a92cb9bffea35ebdd3c23f2dc3e05  $old/build/ikernel" | sha256sum -c -
++test -z "$(docker ps -q --filter volume=$vol)"
++sudo -n test -f "$src/.wsm-v10-copy"
++base=/mnt/c/Users/HUAWEI/AppData/Local/WSM
++cd "$base"
++test ! -e Distro
++test $(df -B1 . | awk 'END{print $4}') -gt 45000000000
++tmp=$(mktemp -d "$base/import.XXXXXX")
++cid=$(docker create --pull=never --network none "$image")
++trap 'docker rm -v "$cid" >/dev/null; rm -f "$tmp/base.tar"; rmdir "$tmp"' EXIT
++docker export -o "$tmp/base.tar" "$cid"
++wsl.exe --import WSM "$(wslpath -w "$base/Distro")" "$(wslpath -w "$tmp/base.tar")" --version 2 </dev/null
++native(){ wsl.exe -d WSM -u root --exec "$@"; }
++native mkdir -p /data /opt/wsm/base /root/wsm/logs </dev/null
++tar -C "$old" -cf - inputs.json build/ikernel | native tar -C /opt/wsm/base -xf -
++rel=root/private/var/protected/trustd/private/FFFFEEEE-DDDD-CCCC-BBBB-AAAA0000011A
++ref=$(docker volume inspect -f '{{.Mountpoint}}' wsm-macos-data)
++native mkdir /ref </dev/null
++sudo -n tar --xattrs -C "$ref" -cf - "$rel" | native tar --xattrs -C /ref -xf -
++echo 'Copying private guest disk'
++sudo -n tar --sparse --xattrs --acls --numeric-owner -C "$src" -cf - . | native tar --xattrs --acls --numeric-owner -C /data -xf -
++test -z "$(docker ps -q --filter volume=$vol)"
++native test -f /data/.wsm-v10-copy </dev/null
++native test -f /data/root/.system-volume </dev/null
++native test -f /data/root/private/var/.data-volume </dev/null
++native touch /opt/wsm/base/ready </dev/null
++echo 'WSM migration complete'

@@ -1,0 +1,572 @@
+BASELINE hashes: {'WSM-MetalD3D-Fast.cmd': 'cf51ffad04bcb2cc5b3192bfbba0b0e5065fd21b338f7a11df8d72866a96d8e0', 'WSM-Local.cmd': '86beeb26c19bb8ccb595d0c3fa6a0b49a9a78189fca266d589896f82da2f600d', 'WSM-MetalD3D-Window.cmd': '454d07ec9fa3d8757fdc7e47e44f9c70b6a019016c593b2b008592cf273a68dd', 'WSM-Adreno.cmd': '988d93f49151213912b499a7c4202a3051a8a785cba7c2cf27d1be558753b7c5', 'WSM-MetalD3D.cmd': 'c8ec6b0e770086d3ba2a0fe31036ef27b01fee53f43ac140bbbece8404842137', 'WSM-Finder.cmd': 'd827f651de16308a21094fb1b1440b31b6c572ad0b98ba923342e09900f25194', 'WSM-MateBook-120.cmd': 'bfce892ffeb2a7503e40981a75382bfc6967df850ad05dceba6cef09b7ddde88', 'wsl-native/install.py': '87817c786e7b83abae2fa3345974a85576d71eca7a976ff13f7d3036bbd8b5c2', 'wsl-native/retire.py': 'a7936c146730507169998a95f11baa05238f68db22de7524fbb7fa4262c5453f', 'wsl-native/README.md': '0101fa3f9da5d64b0035eab9d354dc097554bf1bb3f40302aff3414e89c04f5d', 'wsl-native/test_baseline.py': '0a8fe91e0e9577b01f218679c81378fbda52286d8a05d15ef0bd19ce51b7b41d', 'wsl-native/migrate.sh': '96b4e3a2bb6beb31308ea3325e315a73b64aba39ed9c1f6c738a573e6ffd6b5f', 'gpu-ops/g3/v26/shadow.py': '28373af7b410a40e659bd42adc80e2aef5bba65c872747c5f31fdcb9eb4c481b', 'gpu-ops/g3/v26/live_worker.py': 'e0b2fb59f7fcf683b3353ceb8bb4c94f436d1661ccc7b0e0ec3bb1eecaacdf5d', 'gpu-ops/g3/v26/stage.py': '99701852c0f4825baf7ee19a7365c8ed2525ba0fac621eb6e43b3f4e919924ae', 'gpu-ops/g3/v26/runner.py': '5419ef4bfcc032d971ffc946c10381bca8bb979f5bf21eea2574a3be95422465', 'gpu-ops/g3/v26/launch_wsl.py': 'a60a496c52908f6447b3c8fffeb88db2883b59b70f428f3bf07b067aa9064c7c', 'gpu-ops/g3/v26/render.py': '7122302a67de017c541e151c851e72d3fb2965641f33fc0b5cfce3be7bbd05f2', 'gpu-ops/g3/v26/desktopctl.py': 'd6f4c1a7f977f5e1014608e92793a5b487c33882fd8c7e28feea4b3f16fbf726', 'gpu-ops/g3/v26/dev.wsm.network.plist': '57895dabc3ae29c4e298a34aa38e57fd8d44161dac24624f38ffa89d443ee0cb', 'gpu-ops/g3/v26/wsm_network.py': 'e63d56ac26b4c9f0ea9d34e6e4f63ca869ba9bbe11a161162ad9de86f6e67900', 'wsl-native/local/stage-inputs.sh': 'acad13d1f9d1ffd8c20e65d0e69034ee42dad98c2e74a65f0d881657a9e64bc9', 'wsl-native/local/layout.ld': '0b636cfc2926bb37ea3fd2f95b98e6bf9f33539199f65c6193b1a9ebd68630a2', 'wsl-native/local/README.md': '672191eba1eb1e38c8d694af27d2343fc4b24c8d9ac5151161acb4dce95410e3', 'wsl-native/local/inputs.sha256': 'f85f4ec18853c0df94355548f309501d4aa2d9044bc7f17633cdc7527b16e5c3', 'wsl-native/local/wsm': '04c1857a7e6b9d4aff9938bc1010afedb0f15c9bf32ff26887e414a56ebd57f6', 'wsl-native/local/audit.py': '6eea182a5e721396e6fa9c88e4f5ecfab7e06bb39c20ab4e2e8f9699dc9dfa7d', 'wsl-native/local/native.py': 'd5bb0bde5bf93943aec85be0a98574ff228036691d58bdf0ed2bfb0dfdb01310', 'wsl-native/local/abi.c': '2614982d1ae02ad9459f3758f7a19444e099cf82f11960b3b9ce464979a898e6', 'wsl-native/local/deploy.sh': '30c77785a8c3e6184808c9234fcb04ec6826d26619ed8da1b307c6131e4cb0bc'}
+cwd: /tmp/tmpcc6ljky8/a command: ['python3', '/mnt/d/WSM/wsl-native/route.py'] exit: 0 stdout: WSM-Adreno.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py %*
+WSM-Finder.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --scanout legacy %*
+WSM-Local.cmd wsl.exe -d WSM-Local --cd /home/wsm --exec /usr/local/bin/wsm %*
+WSM-MateBook-120.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/native_start.py --hz 120 %*
+WSM-MetalD3D-Fast.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --preset compact --schedule hybrid --scanout adreno --hz 60 --workers 6 %*
+WSM-MetalD3D-Window.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/window_host.py %*
+WSM-MetalD3D.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --scanout legacy --hz 24 --workers 6 %*
+with subprocess.Popen([*cmd, 'wsl.exe', '-d', 'WSM', '-u', 'root', '--exec', 'python3', '-'],
+attached = subprocess.Popen(['unshare', '--pid', '--fork', '--kill-child', '--mount-proc', 'tini', '-g', '--', 'bash', 'entrypoint.sh'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=guest_env, bufsize=1 << 18)
+en0=managed
+local=WSM-Local native-x86_64
+x86-baseline=macOS 27.2.1 (26B131)
+ stderr: 
+cwd: /tmp/tmpcc6ljky8/a command: ['env', 'HOME=/tmp/tmp8aogaqn4', 'python3', '-B', 'wsl-native/local/native.py'] exit: 0 stdout: echo 4096 bytes of identical Intel __TEXT
+pwd 4096 bytes of identical Intel __TEXT
+hostname 4096 bytes of identical Intel __TEXT
+true 4096 bytes of identical Intel __TEXT
+false 4096 bytes of identical Intel __TEXT
+uname 4096 bytes of identical Intel __TEXT
+dirname 4096 bytes of identical Intel __TEXT
+basename 4096 bytes of identical Intel __TEXT
+printenv 4096 bytes of identical Intel __TEXT
+yes 4096 bytes of identical Intel __TEXT
+what 4096 bytes of identical Intel __TEXT
+ stderr: 
+selected= native
+cwd: /tmp/tmpcc6ljky8/a command: ['/tmp/tmp8aogaqn4/wsm-x86/native/uname', '-m'] exit: 0 stdout: x86_64
+ stderr: 
+MODIFIED hashes: {'WSM-MetalD3D-Fast.cmd': 'cf51ffad04bcb2cc5b3192bfbba0b0e5065fd21b338f7a11df8d72866a96d8e0', 'WSM-Local.cmd': '86beeb26c19bb8ccb595d0c3fa6a0b49a9a78189fca266d589896f82da2f600d', 'WSM-MetalD3D-Window.cmd': '454d07ec9fa3d8757fdc7e47e44f9c70b6a019016c593b2b008592cf273a68dd', 'WSM-Adreno.cmd': '988d93f49151213912b499a7c4202a3051a8a785cba7c2cf27d1be558753b7c5', 'WSM-MetalD3D.cmd': 'c8ec6b0e770086d3ba2a0fe31036ef27b01fee53f43ac140bbbece8404842137', 'WSM-Finder.cmd': 'd827f651de16308a21094fb1b1440b31b6c572ad0b98ba923342e09900f25194', 'WSM-MateBook-120.cmd': 'bfce892ffeb2a7503e40981a75382bfc6967df850ad05dceba6cef09b7ddde88', 'wsl-native/install.py': '87817c786e7b83abae2fa3345974a85576d71eca7a976ff13f7d3036bbd8b5c2', 'wsl-native/retire.py': 'a7936c146730507169998a95f11baa05238f68db22de7524fbb7fa4262c5453f', 'wsl-native/README.md': '90e7ed9ff3683a40e7fcff209f2d7a5592f89b1807dcb394d63dac20b4fc2257', 'wsl-native/test_baseline.py': '0a8fe91e0e9577b01f218679c81378fbda52286d8a05d15ef0bd19ce51b7b41d', 'wsl-native/migrate.sh': '96b4e3a2bb6beb31308ea3325e315a73b64aba39ed9c1f6c738a573e6ffd6b5f', 'gpu-ops/g3/v26/shadow.py': '28373af7b410a40e659bd42adc80e2aef5bba65c872747c5f31fdcb9eb4c481b', 'gpu-ops/g3/v26/live_worker.py': 'e0b2fb59f7fcf683b3353ceb8bb4c94f436d1661ccc7b0e0ec3bb1eecaacdf5d', 'gpu-ops/g3/v26/stage.py': '99701852c0f4825baf7ee19a7365c8ed2525ba0fac621eb6e43b3f4e919924ae', 'gpu-ops/g3/v26/runner.py': '5419ef4bfcc032d971ffc946c10381bca8bb979f5bf21eea2574a3be95422465', 'gpu-ops/g3/v26/launch_wsl.py': 'a60a496c52908f6447b3c8fffeb88db2883b59b70f428f3bf07b067aa9064c7c', 'gpu-ops/g3/v26/render.py': '7122302a67de017c541e151c851e72d3fb2965641f33fc0b5cfce3be7bbd05f2', 'gpu-ops/g3/v26/desktopctl.py': 'd6f4c1a7f977f5e1014608e92793a5b487c33882fd8c7e28feea4b3f16fbf726', 'gpu-ops/g3/v26/dev.wsm.network.plist': '57895dabc3ae29c4e298a34aa38e57fd8d44161dac24624f38ffa89d443ee0cb', 'gpu-ops/g3/v26/wsm_network.py': 'e63d56ac26b4c9f0ea9d34e6e4f63ca869ba9bbe11a161162ad9de86f6e67900', 'wsl-native/local/stage-inputs.sh': 'c42b670855731f1a9dec26be28f399a3997df6096b0bbae44ae43a59f8dac3c0', 'wsl-native/local/stack.S': '9b96fbbe61bdf790516901adb3144b01a9edf487d120dca3f4f10dce9b9ce35b', 'wsl-native/local/layout.ld': '0b636cfc2926bb37ea3fd2f95b98e6bf9f33539199f65c6193b1a9ebd68630a2', 'wsl-native/local/README.md': '8c69113101ea76f411d9894c3fd43156a3f29c271c1a841c74e76ce490b69884', 'wsl-native/local/inputs.sha256': '2c1aed478f500230487a400015ab19dc319a0fa27ea790aedd2e713eeeeaea02', 'wsl-native/local/wsm': '0dde0340484a82bc78b17a8797bc19fdb6814e2a09458536d438438869b60a88', 'wsl-native/local/audit.py': '08a9e8174925b5e7a0a988520b491785baff240e7fd14e6b0efcf2761728b936', 'wsl-native/local/native.py': 'aba279a7c44568e055a899aed971e7c74f02adebcb213dbcd8eac66c77c11238', 'wsl-native/local/abi.c': '2614982d1ae02ad9459f3758f7a19444e099cf82f11960b3b9ce464979a898e6', 'wsl-native/local/baseline.py': '4bd1af798fba22c41aa35e9a8c4d9f568b17cdeefbe1ae476e4ebfc1a2bd492f', 'wsl-native/local/deploy.sh': '5fca4bc404c71d75c13aaff8994652c382bdc386b2b66ff20446287c6542403f', 'wsl-native/local/test_tahoe.py': '262246e31678d853ae82736bd3f75ac58fa8f69cc7252cfbd71623bb7bcbf464', 'wsl-native/local/desktop.sha256': 'fc8a2f782e071ffe266141e16f26cf0c8eded80f91dcf7d535e2be853815b2c5'}
+cwd: /tmp/tmpcc6ljky8/b command: ['python3', '/mnt/d/WSM/wsl-native/route.py'] exit: 0 stdout: WSM-Adreno.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py %*
+WSM-Finder.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --scanout legacy %*
+WSM-Local.cmd wsl.exe -d WSM-Local --cd /home/wsm --exec /usr/local/bin/wsm %*
+WSM-MateBook-120.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/native_start.py --hz 120 %*
+WSM-MetalD3D-Fast.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --preset compact --schedule hybrid --scanout adreno --hz 60 --workers 6 %*
+WSM-MetalD3D-Window.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/window_host.py %*
+WSM-MetalD3D.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --scanout legacy --hz 24 --workers 6 %*
+with subprocess.Popen([*cmd, 'wsl.exe', '-d', 'WSM', '-u', 'root', '--exec', 'python3', '-'],
+attached = subprocess.Popen(['unshare', '--pid', '--fork', '--kill-child', '--mount-proc', 'tini', '-g', '--', 'bash', 'entrypoint.sh'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=guest_env, bufsize=1 << 18)
+en0=managed
+local=WSM-Local native-x86_64
+x86-baseline=macOS Tahoe 26.6.2 (25G83) / x86_64
+ stderr: 
+cwd: /tmp/tmpcc6ljky8/b command: ['env', 'HOME=/tmp/tmp3k32l8mp', 'python3', '-B', 'wsl-native/local/native.py'] exit: 0 stdout: Target: macOS Tahoe 26.6.2 (25G83) / x86_64
+echo 4096 bytes of identical Intel __TEXT
+pwd 4096 bytes of identical Intel __TEXT
+hostname 4096 bytes of identical Intel __TEXT
+true 4096 bytes of identical Intel __TEXT
+false 4096 bytes of identical Intel __TEXT
+uname 4096 bytes of identical Intel __TEXT
+dirname 4096 bytes of identical Intel __TEXT
+basename 4096 bytes of identical Intel __TEXT
+printenv 4096 bytes of identical Intel __TEXT
+yes 4096 bytes of identical Intel __TEXT
+what 4096 bytes of identical Intel __TEXT
+ stderr: 
+selected= tahoe-26/25G83/native
+cwd: /tmp/tmpcc6ljky8/b command: ['/tmp/tmp3k32l8mp/wsm-x86/tahoe-26/25G83/native/uname', '-m'] exit: 0 stdout: x86_64
+ stderr: 
+cwd: /tmp/tmpcc6ljky8/c command: ['git', '-c', 'core.whitespace=cr-at-eol', 'apply', '/mnt/d/WSM/wsl-native/DIFF_FILE.patch'] exit: 0 stdout:  stderr: 
+ROLLBACK
+cwd: /tmp/tmpcc6ljky8 command: ['/mnt/d/WSM/wsl-native/ROLLBACK.sh', '/tmp/tmpcc6ljky8/c'] exit: 0 stdout: WSM-Adreno.cmd: OK
+WSM-Finder.cmd: OK
+WSM-MateBook-120.cmd: OK
+WSM-MetalD3D-Fast.cmd: OK
+WSM-MetalD3D-Window.cmd: OK
+WSM-MetalD3D.cmd: OK
+gpu-ops/g3/v26/desktopctl.py: OK
+gpu-ops/g3/v26/launch_wsl.py: OK
+gpu-ops/g3/v26/render.py: OK
+gpu-ops/g3/v26/runner.py: OK
+gpu-ops/g3/v26/shadow.py: OK
+gpu-ops/g3/v26/stage.py: OK
+gpu-ops/g3/v26/live_worker.py: OK
+wsl-native/install.py: OK
+wsl-native/migrate.sh: OK
+wsl-native/README.md: OK
+gpu-ops/g3/v26/wsm_network.py: OK
+gpu-ops/g3/v26/dev.wsm.network.plist: OK
+wsl-native/retire.py: OK
+wsl-native/test_baseline.py: OK
+WSM-Local.cmd: OK
+wsl-native/local/README.md: OK
+wsl-native/local/abi.c: OK
+wsl-native/local/audit.py: OK
+wsl-native/local/deploy.sh: OK
+wsl-native/local/inputs.sha256: OK
+wsl-native/local/layout.ld: OK
+wsl-native/local/native.py: OK
+wsl-native/local/stage-inputs.sh: OK
+wsl-native/local/wsm: OK
+wsl-native/local/baseline.py: OK
+wsl-native/local/desktop.sha256: OK
+wsl-native/local/stack.S: OK
+wsl-native/local/test_tahoe.py: OK
+/mnt/d/WSM/wsl-native/baseline-x86/MODIFIED_FILE.tar.gz: OK
+ stderr: 
+cwd: /tmp/tmpcc6ljky8/c command: ['python3', '/mnt/d/WSM/wsl-native/route.py'] exit: 0 stdout: WSM-Adreno.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py %*
+WSM-Finder.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --scanout legacy %*
+WSM-Local.cmd wsl.exe -d WSM-Local --cd /home/wsm --exec /usr/local/bin/wsm %*
+WSM-MateBook-120.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/native_start.py --hz 120 %*
+WSM-MetalD3D-Fast.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --preset compact --schedule hybrid --scanout adreno --hz 60 --workers 6 %*
+WSM-MetalD3D-Window.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/window_host.py %*
+WSM-MetalD3D.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --scanout legacy --hz 24 --workers 6 %*
+with subprocess.Popen([*cmd, 'wsl.exe', '-d', 'WSM', '-u', 'root', '--exec', 'python3', '-'],
+attached = subprocess.Popen(['unshare', '--pid', '--fork', '--kill-child', '--mount-proc', 'tini', '-g', '--', 'bash', 'entrypoint.sh'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=guest_env, bufsize=1 << 18)
+en0=managed
+local=WSM-Local native-x86_64
+x86-baseline=macOS 27.2.1 (26B131)
+ stderr: 
+cwd: /tmp/tmpcc6ljky8/c command: ['env', 'HOME=/tmp/tmpozz3ajxm', 'python3', '-B', 'wsl-native/local/native.py'] exit: 0 stdout: echo 4096 bytes of identical Intel __TEXT
+pwd 4096 bytes of identical Intel __TEXT
+hostname 4096 bytes of identical Intel __TEXT
+true 4096 bytes of identical Intel __TEXT
+false 4096 bytes of identical Intel __TEXT
+uname 4096 bytes of identical Intel __TEXT
+dirname 4096 bytes of identical Intel __TEXT
+basename 4096 bytes of identical Intel __TEXT
+printenv 4096 bytes of identical Intel __TEXT
+yes 4096 bytes of identical Intel __TEXT
+what 4096 bytes of identical Intel __TEXT
+ stderr: 
+selected= native
+cwd: /tmp/tmpcc6ljky8/c command: ['/tmp/tmpozz3ajxm/wsm-x86/native/uname', '-m'] exit: 0 stdout: x86_64
+ stderr: 
+RESTORED hashes: {'WSM-MetalD3D-Fast.cmd': 'cf51ffad04bcb2cc5b3192bfbba0b0e5065fd21b338f7a11df8d72866a96d8e0', 'WSM-Local.cmd': '86beeb26c19bb8ccb595d0c3fa6a0b49a9a78189fca266d589896f82da2f600d', 'WSM-MetalD3D-Window.cmd': '454d07ec9fa3d8757fdc7e47e44f9c70b6a019016c593b2b008592cf273a68dd', 'WSM-Adreno.cmd': '988d93f49151213912b499a7c4202a3051a8a785cba7c2cf27d1be558753b7c5', 'WSM-MetalD3D.cmd': 'c8ec6b0e770086d3ba2a0fe31036ef27b01fee53f43ac140bbbece8404842137', 'WSM-Finder.cmd': 'd827f651de16308a21094fb1b1440b31b6c572ad0b98ba923342e09900f25194', 'WSM-MateBook-120.cmd': 'bfce892ffeb2a7503e40981a75382bfc6967df850ad05dceba6cef09b7ddde88', 'wsl-native/install.py': '87817c786e7b83abae2fa3345974a85576d71eca7a976ff13f7d3036bbd8b5c2', 'wsl-native/retire.py': 'a7936c146730507169998a95f11baa05238f68db22de7524fbb7fa4262c5453f', 'wsl-native/README.md': '0101fa3f9da5d64b0035eab9d354dc097554bf1bb3f40302aff3414e89c04f5d', 'wsl-native/test_baseline.py': '0a8fe91e0e9577b01f218679c81378fbda52286d8a05d15ef0bd19ce51b7b41d', 'wsl-native/migrate.sh': '96b4e3a2bb6beb31308ea3325e315a73b64aba39ed9c1f6c738a573e6ffd6b5f', 'gpu-ops/g3/v26/shadow.py': '28373af7b410a40e659bd42adc80e2aef5bba65c872747c5f31fdcb9eb4c481b', 'gpu-ops/g3/v26/live_worker.py': 'e0b2fb59f7fcf683b3353ceb8bb4c94f436d1661ccc7b0e0ec3bb1eecaacdf5d', 'gpu-ops/g3/v26/stage.py': '99701852c0f4825baf7ee19a7365c8ed2525ba0fac621eb6e43b3f4e919924ae', 'gpu-ops/g3/v26/runner.py': '5419ef4bfcc032d971ffc946c10381bca8bb979f5bf21eea2574a3be95422465', 'gpu-ops/g3/v26/launch_wsl.py': 'a60a496c52908f6447b3c8fffeb88db2883b59b70f428f3bf07b067aa9064c7c', 'gpu-ops/g3/v26/render.py': '7122302a67de017c541e151c851e72d3fb2965641f33fc0b5cfce3be7bbd05f2', 'gpu-ops/g3/v26/desktopctl.py': 'd6f4c1a7f977f5e1014608e92793a5b487c33882fd8c7e28feea4b3f16fbf726', 'gpu-ops/g3/v26/dev.wsm.network.plist': '57895dabc3ae29c4e298a34aa38e57fd8d44161dac24624f38ffa89d443ee0cb', 'gpu-ops/g3/v26/wsm_network.py': 'e63d56ac26b4c9f0ea9d34e6e4f63ca869ba9bbe11a161162ad9de86f6e67900', 'wsl-native/local/stage-inputs.sh': 'acad13d1f9d1ffd8c20e65d0e69034ee42dad98c2e74a65f0d881657a9e64bc9', 'wsl-native/local/layout.ld': '0b636cfc2926bb37ea3fd2f95b98e6bf9f33539199f65c6193b1a9ebd68630a2', 'wsl-native/local/README.md': '672191eba1eb1e38c8d694af27d2343fc4b24c8d9ac5151161acb4dce95410e3', 'wsl-native/local/inputs.sha256': 'f85f4ec18853c0df94355548f309501d4aa2d9044bc7f17633cdc7527b16e5c3', 'wsl-native/local/wsm': '04c1857a7e6b9d4aff9938bc1010afedb0f15c9bf32ff26887e414a56ebd57f6', 'wsl-native/local/audit.py': '6eea182a5e721396e6fa9c88e4f5ecfab7e06bb39c20ab4e2e8f9699dc9dfa7d', 'wsl-native/local/native.py': 'd5bb0bde5bf93943aec85be0a98574ff228036691d58bdf0ed2bfb0dfdb01310', 'wsl-native/local/abi.c': '2614982d1ae02ad9459f3758f7a19444e099cf82f11960b3b9ce464979a898e6', 'wsl-native/local/deploy.sh': '30c77785a8c3e6184808c9234fcb04ec6826d26619ed8da1b307c6131e4cb0bc'}
+cwd: /tmp/tmpcc6ljky8/c command: ['git', '-c', 'core.whitespace=cr-at-eol', 'apply', '/mnt/d/WSM/wsl-native/DIFF_FILE.patch'] exit: 0 stdout:  stderr: 
+cwd: /tmp/tmpcc6ljky8/b command: ['python3', '-B', 'wsl-native/test_baseline.py', '-v'] exit: 0 stdout:  stderr: test_invalid (__main__.Link.test_invalid) ... ok
+test_live_plist (__main__.Link.test_live_plist) ... ok
+test_resolvers (__main__.Link.test_resolvers) ... ok
+test_sync (__main__.Link.test_sync) ... ok
+test_guard (__main__.Retire.test_guard) ... ok
+test_named_only (__main__.Retire.test_named_only) ... ok
+test_other (__main__.Retire.test_other) ... ok
+test_running (__main__.Retire.test_running) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.005s
+
+OK
+
+cwd: /tmp/tmpcc6ljky8/b command: ['bash', '-n', '/tmp/tmpcc6ljky8/b/wsl-native/local/stage-inputs.sh'] exit: 0 stdout:  stderr: 
+cwd: /tmp/tmpcc6ljky8/b command: ['bash', '-n', '/tmp/tmpcc6ljky8/b/wsl-native/local/deploy.sh'] exit: 0 stdout:  stderr: 
+cwd: /tmp/tmpcc6ljky8/b command: ['sh', '-n', 'wsl-native/local/wsm'] exit: 0 stdout:  stderr: 
+cwd: /tmp/tmpcc6ljky8/b command: ['gcc', '-Wall', '-Wextra', '-Werror', '-fsyntax-only', 'wsl-native/local/abi.c'] exit: 0 stdout:  stderr: 
+cwd: /tmp/tmpcc6ljky8/b command: ['python3', '-B', 'wsl-native/local/test_tahoe.py', '-v'] exit: 0 stdout:  stderr: test_arm_only (__main__.Tahoe.test_arm_only) ... ok
+test_cache_inventory (__main__.Tahoe.test_cache_inventory) ... ok
+test_mismatch (__main__.Tahoe.test_mismatch) ... ok
+test_pinned_commands (__main__.Tahoe.test_pinned_commands) ... ok
+test_reject_old_or_mixed (__main__.Tahoe.test_reject_old_or_mixed) ... ok
+test_release (__main__.Tahoe.test_release) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.007s
+
+OK
+
+cwd: /tmp/tmpcc6ljky8/b command: ['python3', '-B', 'wsl-native/local/audit.py', '--baseline'] exit: 0 stdout: Source: macOS 26.6.2 25G83
+Pinned baseline: macOS Tahoe 26.6.2 (25G83) / x86_64
+/System/Library/Kernels/kernel x86_64
+/usr/lib/dyld x86_64, arm64e
+/bin/ls x86_64, arm64e
+/usr/bin/uname x86_64, arm64e
+/sbin/launchd x86_64, arm64e
+/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow x86_64, arm64e
+/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder x86_64, arm64e
+/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer x86_64, arm64e
+boot.efi: x86_64 PE
+Intel dyld cache: System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64
+Cache map: libSystem, CoreFoundation, AppKit, SkyLight
+30 pinned input files verified. Desktop port not implemented.
+ stderr: 
+verified: WSM-Local 26B131 -> 25G83 -> 26B131 -> 25G83, ARM route unchanged
+MODIFIED_FILE.tar.gz 9d888c209272781a17b7f2bd638da93193374db29d678242bc2d6c9fa243cb78
+DIFF_FILE.patch 0c152b801917555e5f6a6dcbba73fb871c67a0f8d1474011b0163ff1fb65efa1
+ROLLBACK.sh 04eb70cb96ef207e4ed2aa32dcadbc8260bfbdf3d72b6296346d26c1539bd12d
+
+Native WSM x86-64 | macOS Tahoe 26.6.2 (25G83) | integration 2026-12-27
+Local input: Ubuntu-24.04 /home/kanoyami/wsm-x86/tahoe-26/25G83/input. No Apple binaries included in the source archive.
+Read-only source: approved MacBook. Apple catalog query did not supply an installer; no installer was used. SSH and terminal output streams are combined below.
+
+Before: sha256sum; python3 -B audit.py ~/wsm-x86/input; deployed launcher SHA
+exit=0
+672191eba1eb1e38c8d694af27d2343fc4b24c8d9ac5151161acb4dce95410e3  local/README.md
+2614982d1ae02ad9459f3758f7a19444e099cf82f11960b3b9ce464979a898e6  local/abi.c
+6eea182a5e721396e6fa9c88e4f5ecfab7e06bb39c20ab4e2e8f9699dc9dfa7d  local/audit.py
+30c77785a8c3e6184808c9234fcb04ec6826d26619ed8da1b307c6131e4cb0bc  local/deploy.sh
+f85f4ec18853c0df94355548f309501d4aa2d9044bc7f17633cdc7527b16e5c3  local/inputs.sha256
+0b636cfc2926bb37ea3fd2f95b98e6bf9f33539199f65c6193b1a9ebd68630a2  local/layout.ld
+d5bb0bde5bf93943aec85be0a98574ff228036691d58bdf0ed2bfb0dfdb01310  local/native.py
+acad13d1f9d1ffd8c20e65d0e69034ee42dad98c2e74a65f0d881657a9e64bc9  local/stage-inputs.sh
+04c1857a7e6b9d4aff9938bc1010afedb0f15c9bf32ff26887e414a56ebd57f6  local/wsm
+86beeb26c19bb8ccb595d0c3fa6a0b49a9a78189fca266d589896f82da2f600d  ../WSM-Local.cmd
+Source: macOS 27.2.1 26B131
+/System/Library/Kernels/kernel x86_64
+/usr/lib/dyld x86_64, arm64e, arm64
+/bin/ls x86_64, arm64e, arm64
+/usr/bin/uname x86_64, arm64e, arm64
+/sbin/launchd arm64e, arm64
+/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow arm64e, arm64
+/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder arm64e, arm64
+/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer arm64e, arm64
+x86_64 dyld shared cache: missing
+Intel desktop prerequisites missing: launchd, loginwindow, Finder, WindowServer, dyld_shared_cache_x86_64
+audit rc=0
+04c1857a7e6b9d4aff9938bc1010afedb0f15c9bf32ff26887e414a56ebd57f6  /usr/local/bin/wsm
+
+sw_vers, uname -m, lipo -archs (remote)
+exit=0
+FHP47MJ9FK
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+arm64
+Mac15,7
+  "ProductBuildVersion" => "25G83"
+  "ProductName" => "macOS"
+  "ProductVersion" => "26.6.2"
+/sbin/launchd: x86_64 arm64e
+/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow: x86_64 arm64e
+/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder: x86_64 arm64e
+/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer: x86_64 arm64e
+/usr/lib/dyld: x86_64 arm64e
+/bin/echo: x86_64 arm64e
+/bin/pwd: x86_64 arm64e
+/bin/hostname: x86_64 arm64e
+/usr/bin/true: x86_64 arm64e
+/usr/bin/false: x86_64 arm64e
+/usr/bin/uname: x86_64 arm64e
+/usr/bin/dirname: x86_64 arm64e
+/usr/bin/basename: x86_64 arm64e
+/usr/bin/printenv: x86_64 arm64e
+/usr/bin/yes: x86_64 arm64e
+/usr/bin/what: x86_64 arm64e
+dyld_shared_cache_arm64e
+dyld_shared_cache_x86_64
+Sun Dec 27 16:04:32 CST 2026
+
+ls dyld_shared_cache_x86_64*, plutil -p, shasum -a 256 (remote)
+exit=0
+-rwxr-xr-x  1 root  admin  879443968 Aug 13 10:51 dyld_shared_cache_x86_64
+-rwxr-xr-x  1 root  admin  794443776 Aug 13 10:51 dyld_shared_cache_x86_64.01
+-rwxr-xr-x  1 root  admin  793804800 Aug 13 10:51 dyld_shared_cache_x86_64.02
+-rwxr-xr-x  1 root  admin  808550400 Aug 13 10:51 dyld_shared_cache_x86_64.03
+-rwxr-xr-x  1 root  admin  758333440 Aug 13 10:51 dyld_shared_cache_x86_64.04
+-rwxr-xr-x  1 root  admin  813957120 Aug 13 10:51 dyld_shared_cache_x86_64.05
+-rwxr-xr-x  1 root  admin  893534208 Aug 13 10:51 dyld_shared_cache_x86_64.06
+-rwxr-xr-x  1 root  admin    1373996 Aug 13 10:51 dyld_shared_cache_x86_64.atlas
+-rwxr-xr-x  1 root  admin    1151203 Aug 13 10:51 dyld_shared_cache_x86_64.map
+  "iOSSupportVersion" => "26.6"
+  "ProductBuildVersion" => "25G83"
+  "ProductName" => "macOS"
+  "ProductUserVisibleVersion" => "26.6.2"
+  "ProductVersion" => "26.6.2"
+956K	/usr/lib/dyld
+544K	/sbin/launchd
+1.9M	/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow
+ 12M	/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder
+ 20K	/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer
+/usr/bin/true:  Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64e:Mach-O 64-bit executable arm64e]
+/usr/bin/true (for architecture x86_64):	Mach-O 64-bit executable x86_64
+/usr/bin/true (for architecture arm64e):	Mach-O 64-bit executable arm64e
+/usr/bin/uname: Mach-O universal binary with 2 architectures: [x86_64:Mach-O 64-bit executable x86_64] [arm64e:Mach-O 64-bit executable arm64e]
+/usr/bin/uname (for architecture x86_64):	Mach-O 64-bit executable x86_64
+/usr/bin/uname (for architecture arm64e):	Mach-O 64-bit executable arm64e
+
+tar stream of system version and 11 commands; sha256sum -c SHA256SUMS.mac; llvm-lipo, llvm-nm
+exit=0
+tar: Ignoring unknown extended header keyword 'SCHILY.fflags'
+tar: Ignoring unknown extended header keyword 'SCHILY.fflags'
+tar: Ignoring unknown extended header keyword 'SCHILY.fflags'
+tar: Ignoring unknown extended header keyword 'SCHILY.fflags'
+tar: Ignoring unknown extended header keyword 'SCHILY.fflags'
+tar: Ignoring unknown extended header keyword 'SCHILY.fflags'
+tar: Ignoring unknown extended header keyword 'SCHILY.fflags'
+tar: Ignoring unknown extended header keyword 'SCHILY.fflags'
+tar: Ignoring unknown extended header keyword 'SCHILY.fflags'
+tar: Ignoring unknown extended header keyword 'SCHILY.fflags'
+tar: Ignoring unknown extended header keyword 'SCHILY.fflags'
+System/Library/CoreServices/SystemVersion.plist: OK
+bin/echo: OK
+bin/pwd: OK
+bin/hostname: OK
+usr/bin/true: OK
+usr/bin/false: OK
+usr/bin/uname: OK
+usr/bin/dirname: OK
+usr/bin/basename: OK
+usr/bin/printenv: OK
+usr/bin/yes: OK
+usr/bin/what: OK
+1.1M	input
+echo: x86_64 arm64e ; ___mb_cur_max ___stdoutp _err _exit _fflush _getenv _mbtowc _putchar _putwchar _strlen
+hostname: x86_64 arm64e ; ___stderrp _err _exit _fwrite _gethostname _getopt _optind _puts _sethostname _strchr _strlen
+pwd: x86_64 arm64e ; ___error ___stderrp ___stdoutp _err _exit _ferror _fflush _fwrite _getcwd _getenv _getopt _optind _puts _stat$INODE64
+basename: x86_64 arm64e ; ___stack_chk_fail ___stack_chk_guard ___stderrp ___stdoutp _basename _err _exit _ferror _fflush _fwrite _getopt _mbrlen _optarg _optind _putchar _puts _setlocale _strcmp _strlen
+dirname: x86_64 arm64e ; ___stderrp ___stdoutp _dirname _err _exit _ferror _fflush _fwrite _getopt _optind _puts
+false: x86_64 arm64e ; 
+printenv: x86_64 arm64e ; ___stderrp _environ _exit _fwrite _getopt _memcmp _optind _puts _strlen
+true: x86_64 arm64e ; 
+uname: x86_64 arm64e ; ___stack_chk_fail ___stack_chk_guard ___stderrp ___stdoutp _compat_mode _err _exit _ferror _fflush _fwrite _getenv _getopt _optind _printf _putchar _sysctl
+what: x86_64 arm64e ; ___stderrp ___stdinp _exit _fclose _fopen _fwrite _getc _getopt _optind _printf _putchar _warn
+yes: x86_64 arm64e ; ____chkstk_darwin _err _memcpy _strlen _write
+
+Initial python3 -B native.py; missing ___error
+exit=1
+Target: macOS Tahoe 26.6.2 (25G83) / x86_64
+echo 4096 bytes of identical Intel __TEXT
+Traceback (most recent call last):
+  File "/mnt/d/WSM/wsl-native/local/native.py", line 145, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/mnt/d/WSM/wsl-native/local/native.py", line 141, in main
+    report[name]=dict(link(raw,name,out),source=rel,input_sha256=digest)
+                      ^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/WSM/wsl-native/local/native.py", line 103, in link
+    relocs=relocations(fix,segs,base,buf)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/WSM/wsl-native/local/native.py", line 60, in relocations
+    require(key in SYMS,'unmapped import: '+key)
+  File "/mnt/d/WSM/wsl-native/local/native.py", line 19, in require
+    if not ok:raise ValueError(name)
+              ^^^^^^^^^^^^^^^^^^^^^^
+ValueError: unmapped import: ___error
+
+After mapping ___error to __errno_location: python3 -B native.py
+exit=0
+Target: macOS Tahoe 26.6.2 (25G83) / x86_64
+echo 4096 bytes of identical Intel __TEXT
+pwd 4096 bytes of identical Intel __TEXT
+hostname 4096 bytes of identical Intel __TEXT
+true 4096 bytes of identical Intel __TEXT
+false 4096 bytes of identical Intel __TEXT
+uname 4096 bytes of identical Intel __TEXT
+dirname 4096 bytes of identical Intel __TEXT
+basename 4096 bytes of identical Intel __TEXT
+printenv 4096 bytes of identical Intel __TEXT
+yes 4096 bytes of identical Intel __TEXT
+what 4096 bytes of identical Intel __TEXT
+18 desktop.sha256
+226M	input
+Sun Dec 27 16:06:18 CST 2026
+a7e619e504e209a4c819386e61d56329f4354da3670381ab3862dabf10241c3a  System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64
+4cdbd168b1375f5e881cc34006b549e44d7a2beb2aeb5b62d5cb734c4d0623ca  System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.01
+b2446313d61a6252d3c1be4a96f3d1aa44e685af3c5dc112ff995576786ccbb4  System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.02
+2f600570124cd9df03a8e0d0c65e0a451448228459ec50e5b520f0c98bb152d4  System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.03
+c26c41203ec4c1a9737e2b062f6502aac8d8e91afa84821b356334b342e16add  System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.04
+9dabb51eff932f1a91c6d9f4843bfc8007e42ab4fc4f6b2fdb608adde61999b8  System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.05
+7a83875c648a78629747d1a235f7bef6024aba0110629703a72934d8a4c7c5c5  System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.06
+9520121011e6f0b551d449b1ebc10fb9b424153d0150e27fa417eab83df508d0  System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.atlas
+9e2bab27e0478a03d4728e0572b24beff6f619a1a07307b0537537e9bc80ecdd  System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.map
+total 174M
+-rwx------ 1 kanoyami kanoyami 174M Dec 27 16:06 dyld_shared_cache_x86_64
+
+audit.py --baseline and stage-inputs.sh against old source; audit while incomplete; yes smoke test
+exit=0
+Source: macOS 27.2.1 26B131
+Input rejected: macOS Tahoe 26.6.2 (25G83) / x86_64 required; found ('macOS', '27.2.1', '26B131')
+old_version_status=4
+macOS Tahoe 26.6.2 (25G83) / x86_64 required; found ('macOS', '27.2.1', '26B131')
+old_stage_status=1
+Input rejected: 25G83 hash mismatch: System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.02
+Source: macOS 26.6.2 25G83
+incomplete_transfer_status=4
+verified command hashes: 11
+different source TEXT vs 27: ['echo', 'pwd', 'hostname', 'true', 'false', 'uname', 'dirname', 'basename', 'printenv', 'yes', 'what']
+verified EM_X86_64 ELF: 11
+Tahoe yes long argument: passed
+Sun Dec 27 16:09:05 CST 2026
+
+bash wsl-native/local/deploy.sh
+exit=0
+Source: macOS 26.6.2 25G83
+Pinned baseline: macOS Tahoe 26.6.2 (25G83) / x86_64
+/System/Library/Kernels/kernel x86_64
+/usr/lib/dyld x86_64, arm64e
+/bin/ls x86_64, arm64e
+/usr/bin/uname x86_64, arm64e
+/sbin/launchd x86_64, arm64e
+/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow x86_64, arm64e
+/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder x86_64, arm64e
+/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer x86_64, arm64e
+boot.efi: x86_64 PE
+Intel dyld cache: System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64
+Cache map: libSystem, CoreFoundation, AppKit, SkyLight
+30 pinned input files verified. Desktop port not implemented.
+Target: macOS Tahoe 26.6.2 (25G83) / x86_64
+echo 4096 bytes of identical Intel __TEXT
+pwd 4096 bytes of identical Intel __TEXT
+hostname 4096 bytes of identical Intel __TEXT
+true 4096 bytes of identical Intel __TEXT
+false 4096 bytes of identical Intel __TEXT
+uname 4096 bytes of identical Intel __TEXT
+dirname 4096 bytes of identical Intel __TEXT
+basename 4096 bytes of identical Intel __TEXT
+printenv 4096 bytes of identical Intel __TEXT
+yes 4096 bytes of identical Intel __TEXT
+what 4096 bytes of identical Intel __TEXT
+3+1 records in
+3+1 records out
+Source: macOS 26.6.2 25G83
+Pinned baseline: macOS Tahoe 26.6.2 (25G83) / x86_64
+/System/Library/Kernels/kernel x86_64
+/usr/lib/dyld x86_64, arm64e
+/bin/ls x86_64, arm64e
+/usr/bin/uname x86_64, arm64e
+/sbin/launchd x86_64, arm64e
+/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow x86_64, arm64e
+/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder x86_64, arm64e
+/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer x86_64, arm64e
+boot.efi: x86_64 PE
+Intel dyld cache: System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64
+Cache map: libSystem, CoreFoundation, AppKit, SkyLight
+30 pinned input files verified. Desktop port not implemented.
+Runtime: WSL 2 / Linux x86_64, direct Intel instructions, Linux ABI bridge
+Programs: uname echo pwd hostname true false printenv basename dirname yes what
+echo: OK
+hostname: OK
+pwd: OK
+uname: OK
+true: OK
+false: OK
+printenv: OK
+basename: OK
+dirname: OK
+yes: OK
+what: OK
+architecture.txt: OK
+build.json: OK
+inputs.sha256: OK
+desktop.sha256: OK
+PASS: 11 native command checks
+Active: /opt/wsm/releases/25G83-e8a3d51a8a7a68cd
+Sun Dec 27 16:14:35 CST 2026
+
+Count local pinned inputs and compare ELF file hashes to build.json
+exit=0
+local system inputs 30 bytes 5798497789
+cache files 9
+macOS Tahoe 26.6.2 (25G83) / x86_64 11
+Sun Dec 27 16:14:58 CST 2026
+
+Desktop file copy: umask 077
+cd ~/wsm-x86/tahoe-26/25G83
+cache=System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64
+files=(bin/ls usr/lib/dyld sbin/launchd System/Library/Kernels/kernel System/Library/CoreServices/boot.efi System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow System/Library/CoreServices/Finder.app/Contents/MacOS/Finder System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer System/Volumes/Preboot/Cryptexes/OS/System/Library/CoreServices/SystemVersion.plist "$cache" "$cache".{01,02,03,04,05,06,atlas,map})
+mac(){ ssh -nT -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=yes -o ServerAliveInterval=15 bytedance@192.168.5.225 "$@"; }
+test "$(mac hostname)" = FHP47MJ9FK
+test "$(mac sw_vers -productVersion)" = 26.6.2
+test "$(mac sw_vers -buildVersion)" = 25G83
+test "$(mac "lipo -archs /sbin/launchd")" = 'x86_64 arm64e'
+date
+mac "cd / && /usr/bin/shasum -a 256 ${files[*]}" >desktop.sha256
+wc -l desktop.sha256
+mac "export COPYFILE_DISABLE=1; /usr/bin/tar --no-xattrs --no-acls -c -f - -C / ${files[*]}" | tar --warning=no-unknown-keyword -xf - --no-same-owner -C input
+(cd input; sha256sum -c ../desktop.sha256)
+du -sh input
+date
+exit=0
+Sun Dec 27 16:05:38 CST 2026
+18 desktop.sha256
+bin/ls: OK
+usr/lib/dyld: OK
+sbin/launchd: OK
+System/Library/Kernels/kernel: OK
+System/Library/CoreServices/boot.efi: OK
+System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow: OK
+System/Library/CoreServices/Finder.app/Contents/MacOS/Finder: OK
+System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer: OK
+System/Volumes/Preboot/Cryptexes/OS/System/Library/CoreServices/SystemVersion.plist: OK
+System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64: OK
+System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.01: OK
+System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.02: OK
+System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.03: OK
+System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.04: OK
+System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.05: OK
+System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.06: OK
+System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.atlas: OK
+System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64.map: OK
+5.5G	input
+Sun Dec 27 16:14:26 CST 2026
+
+.\WSM-Local.cmd --check; exit $LASTEXITCODE
+exit=0
+Source: macOS 26.6.2 25G83
+Pinned baseline: macOS Tahoe 26.6.2 (25G83) / x86_64
+/System/Library/Kernels/kernel x86_64
+/usr/lib/dyld x86_64, arm64e
+/bin/ls x86_64, arm64e
+/usr/bin/uname x86_64, arm64e
+/sbin/launchd x86_64, arm64e
+/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow x86_64, arm64e
+/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder x86_64, arm64e
+/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer x86_64, arm64e
+boot.efi: x86_64 PE
+Intel dyld cache: System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64
+Cache map: libSystem, CoreFoundation, AppKit, SkyLight
+30 pinned input files verified. Desktop port not implemented.
+Runtime: WSL 2 / Linux x86_64, direct Intel instructions, Linux ABI bridge
+Programs: uname echo pwd hostname true false printenv basename dirname yes what
+echo: OK
+hostname: OK
+pwd: OK
+uname: OK
+true: OK
+false: OK
+printenv: OK
+basename: OK
+dirname: OK
+yes: OK
+what: OK
+architecture.txt: OK
+build.json: OK
+inputs.sha256: OK
+desktop.sha256: OK
+PASS: 11 native command checks
+
+.\WSM-Local.cmd run uname -m; exit $LASTEXITCODE
+exit=0
+x86_64
+
+.\WSM-Local.cmd run echo "WSM Tahoe 26"; exit $LASTEXITCODE
+exit=0
+WSM Tahoe 26
+
+.\WSM-Local.cmd --legacy --check; exit $LASTEXITCODE
+exit=0
+Regression only: macOS 27.2.1 (26B131)
+Source: macOS 27.2.1 26B131
+/System/Library/Kernels/kernel x86_64
+/usr/lib/dyld x86_64, arm64e, arm64
+/bin/ls x86_64, arm64e, arm64
+/usr/bin/uname x86_64, arm64e, arm64
+/sbin/launchd arm64e, arm64
+/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow arm64e, arm64
+/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder arm64e, arm64
+/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer arm64e, arm64
+x86_64 dyld shared cache: missing
+Intel desktop prerequisites missing: launchd, loginwindow, Finder, WindowServer, dyld_shared_cache_x86_64
+Runtime: WSL 2 / Linux x86_64, direct Intel instructions, Linux ABI bridge
+Programs: uname echo pwd hostname true false printenv basename dirname yes what
+echo: OK
+hostname: OK
+pwd: OK
+uname: OK
+true: OK
+false: OK
+printenv: OK
+basename: OK
+dirname: OK
+yes: OK
+what: OK
+PASS: 11 native command checks
+
+.\WSM-Local.cmd --desktop; exit $LASTEXITCODE
+exit=3
+Source: macOS 26.6.2 25G83
+Pinned baseline: macOS Tahoe 26.6.2 (25G83) / x86_64
+/System/Library/Kernels/kernel x86_64
+/usr/lib/dyld x86_64, arm64e
+/bin/ls x86_64, arm64e
+/usr/bin/uname x86_64, arm64e
+/sbin/launchd x86_64, arm64e
+/System/Library/CoreServices/loginwindow.app/Contents/MacOS/loginwindow x86_64, arm64e
+/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder x86_64, arm64e
+/System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer x86_64, arm64e
+boot.efi: x86_64 PE
+Intel dyld cache: System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_x86_64
+Cache map: libSystem, CoreFoundation, AppKit, SkyLight
+30 pinned input files verified. Desktop port not implemented.
+Desktop runtime not implemented. No CPU emulation fallback.
+

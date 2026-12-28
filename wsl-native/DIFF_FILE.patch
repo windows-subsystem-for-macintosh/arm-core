@@ -1,0 +1,51 @@
+diff --git a/wsl-native/local/README.md b/wsl-native/local/README.md
+index f3b9d2a..8c32bba 100644
+--- a/wsl-native/local/README.md
++++ b/wsl-native/local/README.md
+@@ -1,6 +1,6 @@
+ # WSM-Local · macOS Tahoe 26 / x86-64
+ 
+-开发基线：**macOS Tahoe 26.6.2，ProductBuildVersion 25G83，x86_64**。选用该版本的真实 Intel 切片。此前的 27.2.1（26B131）仅作显式回归；构建或运行失败不会自动切换到旧版本、模拟器或远端。
++开发基线：**macOS Tahoe 26.6.2，ProductBuildVersion 25G83，x86_64**。选用该版本的真实 Intel 切片。构建或运行失败不会自动切换到旧版本、模拟器或远端。
+ 
+ ## 本机运行
+ 
+@@ -11,7 +11,6 @@
+ .\WSM-Local.cmd --check
+ .\WSM-Local.cmd run uname -m
+ .\WSM-Local.cmd run echo "WSM Tahoe"
+-.\WSM-Local.cmd --legacy --check
+ ```
+ 
+ `--check` 检查本机安装的发布文件和 11 个命令用例。命令只在 WSM-Local 的 Linux 文件系统中以普通用户运行。Intel 指令由本机 CPU 执行；ELF 重新链接、Linux ABI 适配不等于启动了 XNU。因而 `uname -srm` 显示 Linux 宿主。运行不需要 MacBook、Docker、指令模拟器或 SSH。
+@@ -33,4 +32,4 @@ python3 -B test_tahoe.py -v
+ bash deploy.sh
+ ```
+ 
+-首次导入时可给 stage-inputs.sh 传入已挂载的同版 macOS 根目录绝对路径。只按清单复制，不覆盖现有输入。使用 Python 3.12、GCC、GNU binutils、静态 glibc。部署时先校验并在独立发布目录测试，通过后才替换入口。发行版内旧版 /opt/wsm/native 未覆盖。旧的只读 26B131 素材盘不参加构建。源码副本回滚使用上级目录的 ROLLBACK.sh；它不更改发行版。若需恢复旧入口，可从回滚后的源代码取 local/wsm，在 WSM-Local 内替换 /usr/local/bin/wsm。
++首次导入时可给 stage-inputs.sh 传入已挂载的同版 macOS 根目录绝对路径。只按清单复制，不覆盖现有输入。使用 Python 3.12、GCC、GNU binutils、静态 glibc。部署时先校验并在独立发布目录测试，通过后才替换入口。上级目录的 ROLLBACK.sh 仅回滚源码副本，不更改发行版，不能恢复已经删除的历史镜像或程序。
+diff --git a/wsl-native/local/wsm b/wsl-native/local/wsm
+index cd3eb53..b1d2b65 100644
+--- a/wsl-native/local/wsm
++++ b/wsl-native/local/wsm
+@@ -3,11 +3,6 @@
+ set -eu
+ export PATH=/bin:/usr/bin
+ root=/opt/wsm/tahoe-25G83
+-if test "${1:-}" = --legacy; then
+-    shift
+-    root=/opt/wsm/native
+-    echo 'Regression only: macOS 27.2.1 (26B131)' >&2
+-fi
+ case "${1:---check}" in
+   --check)
+     cat "$root/architecture.txt"
+@@ -43,7 +38,7 @@ case "${1:---check}" in
+     case "$name" in
+       uname|echo|pwd|hostname|true|false|printenv|basename|dirname|yes|what)
+         shift; exec "$root/$name" "$@";;
+-      *) echo 'Usage: wsm [--legacy] [--check|--probe|--info|--desktop|run COMMAND ...]' >&2; exit 2;;
++      *) echo 'Usage: wsm [--check|--probe|--info|--desktop|run COMMAND ...]' >&2; exit 2;;
+     esac
+     ;;
+ esac

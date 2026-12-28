@@ -1,0 +1,618 @@
+BASELINE hashes: {'WSM-MetalD3D-Fast.cmd': 'cf51ffad04bcb2cc5b3192bfbba0b0e5065fd21b338f7a11df8d72866a96d8e0', 'WSM-MetalD3D-Window.cmd': '454d07ec9fa3d8757fdc7e47e44f9c70b6a019016c593b2b008592cf273a68dd', 'WSM-Adreno.cmd': '988d93f49151213912b499a7c4202a3051a8a785cba7c2cf27d1be558753b7c5', 'WSM-MetalD3D.cmd': 'c8ec6b0e770086d3ba2a0fe31036ef27b01fee53f43ac140bbbece8404842137', 'WSM-Finder.cmd': 'd827f651de16308a21094fb1b1440b31b6c572ad0b98ba923342e09900f25194', 'WSM-MateBook-120.cmd': 'bfce892ffeb2a7503e40981a75382bfc6967df850ad05dceba6cef09b7ddde88', 'wsl-native/install.py': '87817c786e7b83abae2fa3345974a85576d71eca7a976ff13f7d3036bbd8b5c2', 'wsl-native/README.md': '59e9f93d3b0306afbbeadbfd1bcbb17ed56686e110244e99b724eb3bfaa5a221', 'wsl-native/migrate.sh': '96b4e3a2bb6beb31308ea3325e315a73b64aba39ed9c1f6c738a573e6ffd6b5f', 'gpu-ops/g3/v26/shadow.py': '28373af7b410a40e659bd42adc80e2aef5bba65c872747c5f31fdcb9eb4c481b', 'gpu-ops/g3/v26/live_worker.py': 'e0b2fb59f7fcf683b3353ceb8bb4c94f436d1661ccc7b0e0ec3bb1eecaacdf5d', 'gpu-ops/g3/v26/stage.py': '99701852c0f4825baf7ee19a7365c8ed2525ba0fac621eb6e43b3f4e919924ae', 'gpu-ops/g3/v26/runner.py': '9728a88d8b4365e06c839d33657aaf0b91f8b06a5d4f83e909fa0906dd3c1e8d', 'gpu-ops/g3/v26/launch_wsl.py': '2bd60a4e6b0be727ef1cfe578a89d5ba0b6124d9f4551afd03c119451bd0a6d0', 'gpu-ops/g3/v26/render.py': '7122302a67de017c541e151c851e72d3fb2965641f33fc0b5cfce3be7bbd05f2', 'gpu-ops/g3/v26/desktopctl.py': 'd6f4c1a7f977f5e1014608e92793a5b487c33882fd8c7e28feea4b3f16fbf726'}
+cwd: /tmp/tmptl8k8gbq/a command: ['python3', '/mnt/d/WSM/wsl-native/route.py'] exit: 0 stdout: WSM-Adreno.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py %*
+WSM-Finder.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --scanout legacy %*
+WSM-MateBook-120.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/native_start.py --hz 120 %*
+WSM-MetalD3D-Fast.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --preset compact --schedule hybrid --scanout adreno --hz 60 --workers 6 %*
+WSM-MetalD3D-Window.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/window_host.py %*
+WSM-MetalD3D.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --scanout legacy --hz 24 --workers 6 %*
+with subprocess.Popen([*cmd, 'wsl.exe', '-d', 'WSM', '-u', 'root', '--exec', 'python3', '-'],
+attached = subprocess.Popen(['unshare', '--pid', '--fork', '--kill-child', '--mount-proc', 'tini', '-g', '--', 'bash', 'entrypoint.sh'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=guest_env, bufsize=1 << 18)
+en0=missing
+ stderr: 
+MODIFIED hashes: {'WSM-MetalD3D-Fast.cmd': 'cf51ffad04bcb2cc5b3192bfbba0b0e5065fd21b338f7a11df8d72866a96d8e0', 'WSM-MetalD3D-Window.cmd': '454d07ec9fa3d8757fdc7e47e44f9c70b6a019016c593b2b008592cf273a68dd', 'WSM-Adreno.cmd': '988d93f49151213912b499a7c4202a3051a8a785cba7c2cf27d1be558753b7c5', 'WSM-MetalD3D.cmd': 'c8ec6b0e770086d3ba2a0fe31036ef27b01fee53f43ac140bbbece8404842137', 'WSM-Finder.cmd': 'd827f651de16308a21094fb1b1440b31b6c572ad0b98ba923342e09900f25194', 'WSM-MateBook-120.cmd': 'bfce892ffeb2a7503e40981a75382bfc6967df850ad05dceba6cef09b7ddde88', 'wsl-native/install.py': '87817c786e7b83abae2fa3345974a85576d71eca7a976ff13f7d3036bbd8b5c2', 'wsl-native/retire.py': 'a7936c146730507169998a95f11baa05238f68db22de7524fbb7fa4262c5453f', 'wsl-native/README.md': '0101fa3f9da5d64b0035eab9d354dc097554bf1bb3f40302aff3414e89c04f5d', 'wsl-native/test_baseline.py': '0a8fe91e0e9577b01f218679c81378fbda52286d8a05d15ef0bd19ce51b7b41d', 'wsl-native/migrate.sh': '96b4e3a2bb6beb31308ea3325e315a73b64aba39ed9c1f6c738a573e6ffd6b5f', 'gpu-ops/g3/v26/shadow.py': '28373af7b410a40e659bd42adc80e2aef5bba65c872747c5f31fdcb9eb4c481b', 'gpu-ops/g3/v26/live_worker.py': 'e0b2fb59f7fcf683b3353ceb8bb4c94f436d1661ccc7b0e0ec3bb1eecaacdf5d', 'gpu-ops/g3/v26/stage.py': '99701852c0f4825baf7ee19a7365c8ed2525ba0fac621eb6e43b3f4e919924ae', 'gpu-ops/g3/v26/runner.py': '5419ef4bfcc032d971ffc946c10381bca8bb979f5bf21eea2574a3be95422465', 'gpu-ops/g3/v26/launch_wsl.py': 'a60a496c52908f6447b3c8fffeb88db2883b59b70f428f3bf07b067aa9064c7c', 'gpu-ops/g3/v26/render.py': '7122302a67de017c541e151c851e72d3fb2965641f33fc0b5cfce3be7bbd05f2', 'gpu-ops/g3/v26/desktopctl.py': 'd6f4c1a7f977f5e1014608e92793a5b487c33882fd8c7e28feea4b3f16fbf726', 'gpu-ops/g3/v26/dev.wsm.network.plist': '57895dabc3ae29c4e298a34aa38e57fd8d44161dac24624f38ffa89d443ee0cb', 'gpu-ops/g3/v26/wsm_network.py': 'e63d56ac26b4c9f0ea9d34e6e4f63ca869ba9bbe11a161162ad9de86f6e67900'}
+cwd: /tmp/tmptl8k8gbq/b command: ['python3', '/mnt/d/WSM/wsl-native/route.py'] exit: 0 stdout: WSM-Adreno.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py %*
+WSM-Finder.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --scanout legacy %*
+WSM-MateBook-120.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/native_start.py --hz 120 %*
+WSM-MetalD3D-Fast.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --preset compact --schedule hybrid --scanout adreno --hz 60 --workers 6 %*
+WSM-MetalD3D-Window.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/window_host.py %*
+WSM-MetalD3D.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --scanout legacy --hz 24 --workers 6 %*
+with subprocess.Popen([*cmd, 'wsl.exe', '-d', 'WSM', '-u', 'root', '--exec', 'python3', '-'],
+attached = subprocess.Popen(['unshare', '--pid', '--fork', '--kill-child', '--mount-proc', 'tini', '-g', '--', 'bash', 'entrypoint.sh'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=guest_env, bufsize=1 << 18)
+en0=managed
+ stderr: 
+cwd: /tmp/tmptl8k8gbq/c command: ['git', 'apply', '/mnt/d/WSM/wsl-native/DIFF_FILE.patch'] exit: 0 stdout:  stderr: 
+ROLLBACK
+cwd: /tmp/tmptl8k8gbq command: ['/mnt/d/WSM/wsl-native/ROLLBACK.sh', '/tmp/tmptl8k8gbq/c'] exit: 0 stdout: WSM-Adreno.cmd: OK
+WSM-Finder.cmd: OK
+WSM-MateBook-120.cmd: OK
+WSM-MetalD3D-Fast.cmd: OK
+WSM-MetalD3D-Window.cmd: OK
+WSM-MetalD3D.cmd: OK
+gpu-ops/g3/v26/desktopctl.py: OK
+gpu-ops/g3/v26/launch_wsl.py: OK
+gpu-ops/g3/v26/render.py: OK
+gpu-ops/g3/v26/runner.py: OK
+gpu-ops/g3/v26/shadow.py: OK
+gpu-ops/g3/v26/stage.py: OK
+gpu-ops/g3/v26/live_worker.py: OK
+wsl-native/install.py: OK
+wsl-native/migrate.sh: OK
+wsl-native/README.md: OK
+gpu-ops/g3/v26/wsm_network.py: OK
+gpu-ops/g3/v26/dev.wsm.network.plist: OK
+wsl-native/retire.py: OK
+wsl-native/test_baseline.py: OK
+/mnt/d/WSM/wsl-native/baseline-wsl/MODIFIED_FILE.tar.gz: OK
+ stderr: 
+cwd: /tmp/tmptl8k8gbq/c command: ['python3', '/mnt/d/WSM/wsl-native/route.py'] exit: 0 stdout: WSM-Adreno.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py %*
+WSM-Finder.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --scanout legacy %*
+WSM-MateBook-120.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/native_start.py --hz 120 %*
+WSM-MetalD3D-Fast.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --preset compact --schedule hybrid --scanout adreno --hz 60 --workers 6 %*
+WSM-MetalD3D-Window.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/window_host.py %*
+WSM-MetalD3D.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --scanout legacy --hz 24 --workers 6 %*
+with subprocess.Popen([*cmd, 'wsl.exe', '-d', 'WSM', '-u', 'root', '--exec', 'python3', '-'],
+attached = subprocess.Popen(['unshare', '--pid', '--fork', '--kill-child', '--mount-proc', 'tini', '-g', '--', 'bash', 'entrypoint.sh'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=guest_env, bufsize=1 << 18)
+en0=missing
+ stderr: 
+RESTORED hashes: {'WSM-MetalD3D-Fast.cmd': 'cf51ffad04bcb2cc5b3192bfbba0b0e5065fd21b338f7a11df8d72866a96d8e0', 'WSM-MetalD3D-Window.cmd': '454d07ec9fa3d8757fdc7e47e44f9c70b6a019016c593b2b008592cf273a68dd', 'WSM-Adreno.cmd': '988d93f49151213912b499a7c4202a3051a8a785cba7c2cf27d1be558753b7c5', 'WSM-MetalD3D.cmd': 'c8ec6b0e770086d3ba2a0fe31036ef27b01fee53f43ac140bbbece8404842137', 'WSM-Finder.cmd': 'd827f651de16308a21094fb1b1440b31b6c572ad0b98ba923342e09900f25194', 'WSM-MateBook-120.cmd': 'bfce892ffeb2a7503e40981a75382bfc6967df850ad05dceba6cef09b7ddde88', 'wsl-native/install.py': '87817c786e7b83abae2fa3345974a85576d71eca7a976ff13f7d3036bbd8b5c2', 'wsl-native/README.md': '59e9f93d3b0306afbbeadbfd1bcbb17ed56686e110244e99b724eb3bfaa5a221', 'wsl-native/migrate.sh': '96b4e3a2bb6beb31308ea3325e315a73b64aba39ed9c1f6c738a573e6ffd6b5f', 'gpu-ops/g3/v26/shadow.py': '28373af7b410a40e659bd42adc80e2aef5bba65c872747c5f31fdcb9eb4c481b', 'gpu-ops/g3/v26/live_worker.py': 'e0b2fb59f7fcf683b3353ceb8bb4c94f436d1661ccc7b0e0ec3bb1eecaacdf5d', 'gpu-ops/g3/v26/stage.py': '99701852c0f4825baf7ee19a7365c8ed2525ba0fac621eb6e43b3f4e919924ae', 'gpu-ops/g3/v26/runner.py': '9728a88d8b4365e06c839d33657aaf0b91f8b06a5d4f83e909fa0906dd3c1e8d', 'gpu-ops/g3/v26/launch_wsl.py': '2bd60a4e6b0be727ef1cfe578a89d5ba0b6124d9f4551afd03c119451bd0a6d0', 'gpu-ops/g3/v26/render.py': '7122302a67de017c541e151c851e72d3fb2965641f33fc0b5cfce3be7bbd05f2', 'gpu-ops/g3/v26/desktopctl.py': 'd6f4c1a7f977f5e1014608e92793a5b487c33882fd8c7e28feea4b3f16fbf726'}
+cwd: /tmp/tmptl8k8gbq/c command: ['git', 'apply', '/mnt/d/WSM/wsl-native/DIFF_FILE.patch'] exit: 0 stdout:  stderr: 
+cwd: /tmp/tmptl8k8gbq/b command: ['python3', '-B', 'wsl-native/test_baseline.py', '-v'] exit: 0 stdout:  stderr: test_invalid (__main__.Link.test_invalid) ... ok
+test_live_plist (__main__.Link.test_live_plist) ... ok
+test_resolvers (__main__.Link.test_resolvers) ... ok
+test_sync (__main__.Link.test_sync) ... ok
+test_guard (__main__.Retire.test_guard) ... ok
+test_named_only (__main__.Retire.test_named_only) ... ok
+test_other (__main__.Retire.test_other) ... ok
+test_running (__main__.Retire.test_running) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.006s
+
+OK
+
+verified: CMD versions, launch_wsl.py distro, runner.boot isolated tini, rollback and reapply
+MODIFIED_FILE.tar.gz 55a4a36a341f472c62d4235f04089cc0824609693c5bba78ba741bb3f12689c0
+DIFF_FILE.patch 64d299e58a94bd30f57e2691d743ecdfdf28c4894baca48b743486b3ee2801fd
+ROLLBACK.sh 8d40e526aef201b25cc045d8397353d9a961303c57186b24a7028692f6cf36b9
+
+WSM development baseline | 2026-12-27 | DESKTOP-FS5IFNH
+Prior WSL-only transaction and Docker source-route check: baseline-wsl/VERIFICATION.txt. Container data, old snapshot and caches are NOT recoverable by source rollback. No distribution was unregistered.
+Remote terminal buffers merge stdout and stderr. The new guest runs at /data inside WSM, not in the retired Ubuntu distribution.
+
+First guest: Safari https://example.com offline; curl failed DNS; applied configd IPv4 and DNS to WSM guest only; guest shutdown via Apple menu. Pre-fix runner treated guest halt as early exit. See wsm-logs/wsm-g3-v26-20261227-144832-db6db4/{safari-example,curl-dhcp,net-confirm,safari-online}.jpg
+exit=1
+Received live-compiler.jsonl 1533
+Received render.log 653143
+Received selftest.txt 507
+Received status.json 1390
+Received timeline.jsonl 1479
+Received observations.log 488195
+WSM26: exit 1
+{
+  "renderer": "adaptive",
+  "exit": 1,
+  "phase": "boot",
+  "run": "wsm-g3-v26-20261227-144832-db6db4",
+  "scanout_mode": "adreno",
+  "refresh": 120,
+  "image": "WSM:13a11ed951f2ad6bb9a66993ebf854848e7a92cb9bffea35ebdd3c23f2dc3e05",
+  "renderbox": "compat",
+  "ocsp_shadow": "shadow ready: 6 owners restored, 5 files byte-identical",
+  "volume": "/data",
+  "env": [
+    "WSM_RENDERER=adaptive",
+    "WSM_XFER=ring",
+    "WSM_PROFILE=macos",
+    "WSM_GPU=lavapipe",
+    "LP_NUM_THREADS=6",
+    "WSM_SURFACE_RAM=1024",
+    "WSM_PANEL=1280x800@128",
+    "IDROID_REFRESH=120",
+    "WSM_SCANOUT=adreno",
+    "IDROID_ARGS=--log frames --only WindowServer --system-env RB_DISABLE_GPU=1 --system-env CA_DISABLE_COMPUTE_BLUR=1 --system-env CA_DISABLE_BACKDROP_COMPUTE=1 --system-env CA_DISABLE_COMPUTE_COPY_BASE_MIP=1 --system-env CA_DISABLE_COMPUTE_DOWNSAMPLE_BLUR=1 --panel-socket /tmp/wsm24.sock"
+  ],
+  "stopped": true,
+  "kernel": "13a11ed951f2ad6bb9a66993ebf854848e7a92cb9bffea35ebdd3c23f2dc3e05",
+  "panel": "d47836f2d640df6d43c61ae751ecc111faf4b3147c25e3468861b0b28d3dc0a2",
+  "inputs": "0eae5a8a3492393dcb71082cc46ed18cc5175a2995962ae3c763aa18998d0364",
+  "supervisor": 13,
+  "live_compiler": "exited",
+  "demo": false,
+  "login_mode": "fixture",
+  "compiler_exit": 0,
+  "shutdown": "term",
+  "after_verified": true,
+  "error": "RuntimeError",
+  "detail": "trace or guest exited early"
+}
+
+
+ssh hostname after guest quit (retry then succeeded)
+exit=1
+kex_exchange_identification: read: Connection reset by peer
+Connection reset by 192.168.5.247 port 22
+
+
+Ubuntu: python3 - < wsl-native/retire.py (initial inventory before adding dedicated builder and tagged iOS image)
+exit=0
+Verified WSM desktop: /root/wsm/logs/wsm-g3-v26-20261227-144832-db6db4/tmp/wsm15panel/gate.json kernel 13a11ed951f2ad6bb9a66993ebf854848e7a92cb9bffea35ebdd3c23f2dc3e05
+Free bytes before: 100287139840 Windows: 98403356672
+Old containers: ['wsm-g3-v26-20261227-135724-65e279', 'wsm-g3-v26-20261227-134528-6613b0', 'wsm-g3-v26-20261227-133759-46db8f', 'wsm-g3-v26-20261227-132452-b20596', 'wsm-g3-v26-20261227-131419-703573', 'wsm-g3-v26-20261227-130734-4381ba', 'wsm-g3-v26-20261227-125309-5fe7e5', 'wsm-g3-v25-20261227-124158-6be0ff', 'wsm-g3-v25-20261227-123331-3b72b0', 'wsm-g3-v25-20261227-123130-143847', 'wsm-g3-v25-20261227-122806-325ac5', 'wsm-g3-v25-20261227-052643-28cdea', 'wsm-g3-v25-20261227-052519-3a0173', 'wsm-g3-v25-20261227-050333-ba35f7', 'wsm-g3-v25-20261227-045145-062704', 'wsm-g3-v25-20261227-044553-537975', 'wsm-g3-v25-20261227-042219-7e8ae3', 'wsm-g3-v25-20261227-041830-c07150', 'wsm-g3-v25-20261227-041412-0a883a', 'wsm-g3-v25-20261227-040059-ce29ae', 'wsm-g3-v25-20261227-034554-b79d4e', 'wsm-g3-v25-20261227-032913-ed70f6', 'wsm-g3-v25-20261227-031607-acef77', 'wsm-g3-v25-20261227-030441-e2f296', 'wsm-g3-v25-20261227-030318-746735', 'wsm-g3-v25-20261227-025527-8fa059', 'wsm-g3-v24-20261227-023305-ba9db0', 'wsm-g3-v24-20261227-022934-7b6cb7', 'wsm-g3-v24-20261227-021521-3885df', 'wsm-g3-v24-20261227-021205-6de2ce', 'wsm-g3-v23-20261227-020631-ade5a6', 'wsm-g3-v23-20261227-020345-d38e32', 'wsm-g3-v23-20261227-020107-4f4f78', 'wsm-g3-v23-20261227-015810-44ef2d', 'wsm-g3-v23-20261227-015534-83ea80', 'wsm-g3-v23-20261227-015305-6cb398', 'wsm-g3-v23-20261227-015043-247ba8', 'wsm-g3-v23-20261227-014715-707fc2', 'wsm-g3-v23-20261227-014427-355814', 'wsm-g3-v22-20261227-013530-630f61', 'wsm-g3-v22-20261227-010202-b8e393', 'wsm-g3-v22-20261227-005511-105d23', 'wsm-g3-v22-20261227-005239-3e3adf', 'wsm-g3-v21-20261227-003626-9541b9', 'wsm-g3-v20-20261227-002805-b06749', 'wsm-g3-v19-20261227-002531-ef7f55', 'wsm-g3-v18-20261227-002220-42cb19', 'wsm-g3-v17-20261227-001954-45eea7', 'wsm-g3-v16-20261227-001554-96dc92', 'wsm-g3-v15-20261227-000653-214489', 'wsm-g3-v14-run-20261226-192712', 'wsm-g3-v13-run-20261226-181056', 'wsm-g3-v11-run-20261226-172436', 'wsm-g3-v10-waits-20261226-130243', 'wsm-g3-v10-clean-20261226-125536', 'wsm-g3-v10-control-20261226-125016', 'wsm-g3-lwstderr-20261225-210539', 'wsm-g3-probe-20261225-210034', 'wsm-g3-probe-20261225-205510', 'wsm-g3-probe-20261225-205129', 'wsm-g3-probe-20261225-204504', 'wsm-g3-probe-20261225-204014', 'wsm-g3-v9-boot-20261225-203445', 'wsm-g3-v9-session-20261225-203010', 'wsm-g3-probe-20261225-202359', 'wsm-g3-v9-trace-20261225-202041', 'wsm-g3-v9-boot-20261225-201505', 'wsm-mac-g2test', 'wsm-mac-g3', 'wsm-ios'] volumes: ['wsm-ios-data', 'wsm-macos-data', 'wsm-macos-data-g3', 'wsm-macos-data-g3-v10'] tags: ['wsm-idroid:gpu-dev', 'wsm-idroid:gpu-dev-fixed', 'wsm-idroid:gpu-dev-prev1', 'wsm-idroid:gpu-dev-v11-diag', 'wsm-idroid:mac-dev'] snapshot: /home/huawei/wsm/snapshots/wsm-macos-data-g3.20261225.tar.gz
+
+
+Ubuntu: python3 - --apply < wsl-native/retire.py
+exit=0
+Verified WSM desktop: /root/wsm/logs/wsm-g3-v26-20261227-144832-db6db4/tmp/wsm15panel/gate.json kernel 13a11ed951f2ad6bb9a66993ebf854848e7a92cb9bffea35ebdd3c23f2dc3e05
+Free bytes before: 100287139840 Windows: 98379341824
+Old containers: ['wsm-g3-v26-20261227-135724-65e279', 'wsm-g3-v26-20261227-134528-6613b0', 'wsm-g3-v26-20261227-133759-46db8f', 'wsm-g3-v26-20261227-132452-b20596', 'wsm-g3-v26-20261227-131419-703573', 'wsm-g3-v26-20261227-130734-4381ba', 'wsm-g3-v26-20261227-125309-5fe7e5', 'wsm-g3-v25-20261227-124158-6be0ff', 'wsm-g3-v25-20261227-123331-3b72b0', 'wsm-g3-v25-20261227-123130-143847', 'wsm-g3-v25-20261227-122806-325ac5', 'wsm-g3-v25-20261227-052643-28cdea', 'wsm-g3-v25-20261227-052519-3a0173', 'wsm-g3-v25-20261227-050333-ba35f7', 'wsm-g3-v25-20261227-045145-062704', 'wsm-g3-v25-20261227-044553-537975', 'wsm-g3-v25-20261227-042219-7e8ae3', 'wsm-g3-v25-20261227-041830-c07150', 'wsm-g3-v25-20261227-041412-0a883a', 'wsm-g3-v25-20261227-040059-ce29ae', 'wsm-g3-v25-20261227-034554-b79d4e', 'wsm-g3-v25-20261227-032913-ed70f6', 'wsm-g3-v25-20261227-031607-acef77', 'wsm-g3-v25-20261227-030441-e2f296', 'wsm-g3-v25-20261227-030318-746735', 'wsm-g3-v25-20261227-025527-8fa059', 'wsm-g3-v24-20261227-023305-ba9db0', 'wsm-g3-v24-20261227-022934-7b6cb7', 'wsm-g3-v24-20261227-021521-3885df', 'wsm-g3-v24-20261227-021205-6de2ce', 'wsm-g3-v23-20261227-020631-ade5a6', 'wsm-g3-v23-20261227-020345-d38e32', 'wsm-g3-v23-20261227-020107-4f4f78', 'wsm-g3-v23-20261227-015810-44ef2d', 'wsm-g3-v23-20261227-015534-83ea80', 'wsm-g3-v23-20261227-015305-6cb398', 'wsm-g3-v23-20261227-015043-247ba8', 'wsm-g3-v23-20261227-014715-707fc2', 'wsm-g3-v23-20261227-014427-355814', 'wsm-g3-v22-20261227-013530-630f61', 'wsm-g3-v22-20261227-010202-b8e393', 'wsm-g3-v22-20261227-005511-105d23', 'wsm-g3-v22-20261227-005239-3e3adf', 'wsm-g3-v21-20261227-003626-9541b9', 'wsm-g3-v20-20261227-002805-b06749', 'wsm-g3-v19-20261227-002531-ef7f55', 'wsm-g3-v18-20261227-002220-42cb19', 'wsm-g3-v17-20261227-001954-45eea7', 'wsm-g3-v16-20261227-001554-96dc92', 'wsm-g3-v15-20261227-000653-214489', 'wsm-g3-v14-run-20261226-192712', 'wsm-g3-v13-run-20261226-181056', 'wsm-g3-v11-run-20261226-172436', 'wsm-g3-v10-waits-20261226-130243', 'wsm-g3-v10-clean-20261226-125536', 'wsm-g3-v10-control-20261226-125016', 'wsm-g3-lwstderr-20261225-210539', 'wsm-g3-probe-20261225-210034', 'wsm-g3-probe-20261225-205510', 'wsm-g3-probe-20261225-205129', 'wsm-g3-probe-20261225-204504', 'wsm-g3-probe-20261225-204014', 'wsm-g3-v9-boot-20261225-203445', 'wsm-g3-v9-session-20261225-203010', 'wsm-g3-probe-20261225-202359', 'wsm-g3-v9-trace-20261225-202041', 'wsm-g3-v9-boot-20261225-201505', 'wsm-mac-g2test', 'wsm-mac-g3', 'wsm-gpu-builder', 'wsm-ios'] volumes: ['wsm-ios-data', 'wsm-macos-data', 'wsm-macos-data-g3', 'wsm-macos-data-g3-v10'] tags: ['wsm-idroid:gpu-dev', 'wsm-idroid:gpu-dev-fixed', 'wsm-idroid:gpu-dev-prev1', 'wsm-idroid:gpu-dev-v11-diag', 'wsm-idroid:mac-dev', 'ghcr.io/tiann/idroid:latest'] snapshot: /home/huawei/wsm/snapshots/wsm-macos-data-g3.20261225.tar.gz
+Remove wsm-g3-v26-20261227-135724-65e279 83e83faaf19951bf72a83191b638bb32f6873036047933b97ee0a7b402e0988c
+Remove wsm-g3-v26-20261227-134528-6613b0 8f2ce2d05168de3d17618d8bca2e03ececaa4f9ef20ef2491c9c2f2c612a6ba7
+Remove wsm-g3-v26-20261227-133759-46db8f 7afd6f6fa8b9455bd3e9bd8f090ff4906571c3ed73b0203320550de7cf8ac384
+Remove wsm-g3-v26-20261227-132452-b20596 19a0ac0ea283117dcd7b5608ff7dc708f723b21071a4eff183000cbfd2e4fb94
+Remove wsm-g3-v26-20261227-131419-703573 3064784e313449f48e6cbdb730e2a5f8a3f08e2378425712548f95d42496271d
+Remove wsm-g3-v26-20261227-130734-4381ba 750bf7ed42402fdba5ae2d65deaffea1fbd20f4f9c1be443450000a4fe2927cd
+Remove wsm-g3-v26-20261227-125309-5fe7e5 d2699606145eee7e30b1283864a366c687653ddcf496d83b28c8e0a2dc5abb39
+Remove wsm-g3-v25-20261227-124158-6be0ff 04d9aea7465eb04ebc61521c4109a61468a1a1a852de56548b459d48444a9c49
+Remove wsm-g3-v25-20261227-123331-3b72b0 9c716b97fb7b2ecf6096979a21467c14d95e721aedcf0f191be9e92deaa2f7a5
+Remove wsm-g3-v25-20261227-123130-143847 746d087774db9820800fa26f39bfc3d08c6cfe75075c4a9664dbea47ef90960a
+Remove wsm-g3-v25-20261227-122806-325ac5 068418d03a6dd64ad47cec9daeef22760798f819531be0558da074ce73562bcf
+Remove wsm-g3-v25-20261227-052643-28cdea 70b529475a54f82a05946b779009f81a203abf085846e204b5c14e0dbcc28bd0
+Remove wsm-g3-v25-20261227-052519-3a0173 d48a3daa61af8a3d34720dfbad5d7a41d77695d9cfe1f4321e3f0570c9f60269
+Remove wsm-g3-v25-20261227-050333-ba35f7 9a548596a7c951be219067fc10caac9499d21067285a1b3a12f505aecfdb7096
+Remove wsm-g3-v25-20261227-045145-062704 fcaeb843ef72d4545a6bbc9168d1c20e7085923da6db5f63ee5816faa7a24947
+Remove wsm-g3-v25-20261227-044553-537975 f4348080571f18330cf6abbd937e89c9cadfe6f53f315dfdf52fb24be441d63c
+Remove wsm-g3-v25-20261227-042219-7e8ae3 bef8b92e169788321bcc1b9a5db6475a56802b89f35ed4e562c767744b311484
+Remove wsm-g3-v25-20261227-041830-c07150 dddffdb89aa71f30993a143871d8537823558bf61351283704ffb1fe73c05282
+Remove wsm-g3-v25-20261227-041412-0a883a df50d609b7184c1075467f24ebba814ce09d91cb1975c19e6108081586f09269
+Remove wsm-g3-v25-20261227-040059-ce29ae c3d13aca14f0546886cf1be689cc4f4d889219c775ee8304ba13a07f19a30550
+Remove wsm-g3-v25-20261227-034554-b79d4e b068e748c3a8ac0365d8ff62d28fff1fbf121906b24017a690243dbca68e0bf9
+Remove wsm-g3-v25-20261227-032913-ed70f6 ab45bec9e97642a396021b9eff97d96ae3dfbb20de93c4ba56370cbb320a4a4d
+Remove wsm-g3-v25-20261227-031607-acef77 b8af1b56b935562d7ad396d20d3afb2fe82cbdc41464a99b3c33ae9e5db486fd
+Remove wsm-g3-v25-20261227-030441-e2f296 d4aa777954636f6f87ce0fca54705fc564506b757777cd84956e25493cef8312
+Remove wsm-g3-v25-20261227-030318-746735 4b0bcb8858cd46049890918a43dd8ec8382844708b04748f0b9263b356ec941b
+Remove wsm-g3-v25-20261227-025527-8fa059 f0dadbb43f9c29a824200aa1e5fe43e29d95635e3e00a23b48e2c0b0bf6445d0
+Remove wsm-g3-v24-20261227-023305-ba9db0 848f08ab5f31d12019594aac8031a45211e51d7b2c1fcf1f796bc5f1def4ff9b
+Remove wsm-g3-v24-20261227-022934-7b6cb7 4d44c01198ea19ca3c03ac5aa7dcdfc5f28d38ca4c4b3bb519e9efd56d207be5
+Remove wsm-g3-v24-20261227-021521-3885df a9ba9993d7e63412ff70690ae9bb0ad391358231826c1b1b414209d506380fd3
+Remove wsm-g3-v24-20261227-021205-6de2ce 7a912b31ec0dcd8190a5c372dbeffc5b7c18022993836ffd8c8ad30b4235abe1
+Remove wsm-g3-v23-20261227-020631-ade5a6 65aa1fd925c5124d862fcd68394e5413b358fb8a417f3d076361f7d148b0140f
+Remove wsm-g3-v23-20261227-020345-d38e32 197bc018d8398d64b5eb8afd019a0013d46e57498735d0e80f09f02ee4906906
+Remove wsm-g3-v23-20261227-020107-4f4f78 4edba5ccb45297218c0a0dddb5e363beedbe5c3cb5994705078236596ac070e8
+Remove wsm-g3-v23-20261227-015810-44ef2d deba5be8a590925d30fdc420ba0007e366cfee5c571e3fdc58f915dd6d7fa7d5
+Remove wsm-g3-v23-20261227-015534-83ea80 909100960b651f8fce132bf7b70e8b12dbdc8aaedafc95e71b7907bf5539c35d
+Remove wsm-g3-v23-20261227-015305-6cb398 65b5b58fa26a1b314163522b4f0659def30324f29e61cf15c88d7e3391f90446
+Remove wsm-g3-v23-20261227-015043-247ba8 af6c699a693da5c664e84e0004e9eebc43a813a4257e69ac6a1592eaea25f0a0
+Remove wsm-g3-v23-20261227-014715-707fc2 5e7a150f4923f46b1d66c8fd1f93f3a5f79feed5d4baa04eec042691d1b25b75
+Remove wsm-g3-v23-20261227-014427-355814 fbe1b009369eb2a451b81e131d0b271119abbbb672f93c6088419ae19a2ccad6
+Remove wsm-g3-v22-20261227-013530-630f61 5db7f74ca940522d6545053d7039605d5646660f2fbc1550bc5c30388f5dc095
+Remove wsm-g3-v22-20261227-010202-b8e393 0af49be567dc53edd8dc27f4c13c805e5074d69d322c82a302231a514ce4b646
+Remove wsm-g3-v22-20261227-005511-105d23 a610a7ef61e152a0b6ce744ef44e170ceb99d5f7b16e69830c96ba67fe0f5d21
+Remove wsm-g3-v22-20261227-005239-3e3adf 51e998c399b4b010c004dd2cb2b02b29ba7e3c8dae5a3d267ff246a708c174ce
+Remove wsm-g3-v21-20261227-003626-9541b9 67effa34586facb69e9cfbc5f77d55c5a5922254b1d470a65f056ad72c513163
+Remove wsm-g3-v20-20261227-002805-b06749 edcc90f239f3331f549cf70b08681c3a05610195bc42b9c279847abdc8443930
+Remove wsm-g3-v19-20261227-002531-ef7f55 550f1f3710ee3aaec094cd8b282451f6082028c59d8380a22da25f4e7109316b
+Remove wsm-g3-v18-20261227-002220-42cb19 5efeb09e9884176c46dfc3bc4a455eafdfdaaaec0e5325b1e89d98abc30cc3af
+Remove wsm-g3-v17-20261227-001954-45eea7 d0f8699302aebb794596543242ebfe1074e2bf68f6a094833b05105d54a6f3ae
+Remove wsm-g3-v16-20261227-001554-96dc92 0b18d89b698335a9828274631c52ab02cfc7de3f54205b9801114003eedb59ec
+Remove wsm-g3-v15-20261227-000653-214489 eb8e709b0b07d9ef39f688bf660797934ee3f8c960e4ff1e74f07429c2513736
+Remove wsm-g3-v14-run-20261226-192712 f03a9b84bbf976c10027a079299a7cba12c71f0f227b63ca371662751256eba8
+Remove wsm-g3-v13-run-20261226-181056 0926053143aff3bb18e8a31abe1de9ad948301355264336e2c497a96bfcfc2f0
+Remove wsm-g3-v11-run-20261226-172436 1e61e4921af914523dcb12fd01b16a6cd22c07ac84d4040b5851440586907cbe
+Remove wsm-g3-v10-waits-20261226-130243 61c350c88f7a8b8cc3d33904a6b46db94ee60cd98c1b0cda98fc2ed7dd977c21
+Remove wsm-g3-v10-clean-20261226-125536 53edfba15c16c678d2d9c580bbc34b15fbf1d9ad63609fc41bccde629e37aaec
+Remove wsm-g3-v10-control-20261226-125016 ba3e5c302c62d6f643ce308f8df4af5b381a95eb0bac290e011e74476a7cd63a
+Remove wsm-g3-lwstderr-20261225-210539 3fbba5a8bda50a00130d7aa912392c7d825ce41910720ad54d33fe0ca717b04f
+Remove wsm-g3-probe-20261225-210034 4464fb3d701aa33a528cfff6fe477b1108cd0abdc051511c1b2c8c8b35025847
+Remove wsm-g3-probe-20261225-205510 297d47da6de525b66d0ff3f01575a3f81b5759d6e7aa50c0f7ef6de57b0146b9
+Remove wsm-g3-probe-20261225-205129 ad3a74188fc65726c82a27b5e41d99c9251c0e28916064d4b964f876949df82e
+Remove wsm-g3-probe-20261225-204504 8e603bac2cabfd3c9083116368a2ed4e9adfa16796b6397fe61aa3517bad90fd
+Remove wsm-g3-probe-20261225-204014 95bded55da8a559633e3237dbca384c0fe8a100c629ad6943a46b34f2d2af1cc
+Remove wsm-g3-v9-boot-20261225-203445 551d351135571a79782566e36231e96cf30a2284c969f49bc2ea7374cb650ebb
+Remove wsm-g3-v9-session-20261225-203010 55958a1183a2f2653f0f2ae0c2f40deeddd7eefe6bb71121239b8e3bddbc2c0f
+Remove wsm-g3-probe-20261225-202359 99995bcaaa670e7e5e065335d3246efc8158c04d7b2d13f407708a9415c5a6d4
+Remove wsm-g3-v9-trace-20261225-202041 e064539761d4fdd4c50beea09157d8ee36df2e3b3106e01d55c6b21625de7330
+Remove wsm-g3-v9-boot-20261225-201505 bd5c4e0180f60bece76a70aeeec1cb97429cfc4b85d43e3483049334cbd59940
+Remove wsm-mac-g2test b73b026453bbd6962baccec3ee2a68909456d7b6d467338675acaa7c822a57bf
+Remove wsm-mac-g3 37e101f1da2cccdd5be6ce70383c86aa59bde7a67b8366107dbf6450c40f0c9c
+Remove wsm-gpu-builder 17bed3853572bbd0fc68fcf670045538765502af9b8cf75b170188ad490ab79a
+Remove wsm-ios 99143057769df745e793444bf10a97aab8e3674971aeabecdd364587cfbf511e
+Remove volume wsm-ios-data
+Remove volume wsm-macos-data
+Remove volume wsm-macos-data-g3
+Remove volume wsm-macos-data-g3-v10
+Removed snapshot /home/huawei/wsm/snapshots/wsm-macos-data-g3.20261225.tar.gz
+Untagged: wsm-idroid:gpu-dev
+Untagged: wsm-idroid:gpu-dev-fixed
+Deleted: sha256:a18566f44fca98b09685ec8d6b2674f030185fe1100cd3cef455c878977af35e
+Untagged: wsm-idroid:gpu-dev-prev1
+Deleted: sha256:b628142b283c556cb1085670100f7577dc687398dabf6fe4d6cacfdd240f5a9a
+Untagged: wsm-idroid:gpu-dev-v11-diag
+Deleted: sha256:63f4f6e9000d9ffa69f6741b43d7aff30c10cffd99948a4e19be59ab66bca34a
+Untagged: wsm-idroid:mac-dev
+Deleted: sha256:c503bf700d4301549fc98dedc9525d4f04346db7a94065229d8cd9be3b2e22e8
+Untagged: ghcr.io/tiann/idroid:latest
+Deleted: sha256:52f53e72af9a30fb9a395c7061ece3f38149b3169ceee6c448e807be3e8efdcd
+Ubuntu released bytes: 139052351488
+/: 178.1 GiB (191271161856 bytes) trimmed
+Windows free bytes after TRIM: 98359087104
+
+
+set -eu
+test "$(hostname)" = DESKTOP-FS5IFNH && test "$WSL_DISTRO_NAME" = Ubuntu-24.04 || exit 2
+echo 'f13aad15be1a648613ba89396fc59c99b9db33693de099e56d3564f257f41cd8  /etc/wsl.conf' | sha256sum -c -
+test -z "$(docker ps -aq)"
+test -z "$(docker volume ls -q)"
+docker builder du --verbose | grep -c '^Description:'
+docker buildx prune --filter 'description~=idroid|ikernel|/usr/local/bin/fwprep' --force | tail -1
+docker system df
+sudo -n python3 - <<'PY'
+from pathlib import Path
+import re,shutil
+base=Path('/home/huawei/wsm/logs')
+assert base.resolve()==base
+n=0
+for d in base.iterdir():
+    if not re.fullmatch(r'wsm-g3-v[12]\d-\d{8}-\d{6}-[0-9a-f]{6}',d.name) or d.resolve()!=d or not (d/'inputs.json').is_file(): continue
+    for name in ['gpu-warm','build']:
+        p=d/name
+        if p.is_dir() and p.resolve()==p and (p/'CMakeCache.txt' if name=='build' else p/'mesa_shader_cache').exists():
+            shutil.rmtree(p)
+            n+=1
+print('Removed old generated CMake / GPU caches:',n)
+PY
+sudo -n cp -n /etc/wsl.conf /etc/wsl.conf.before-wsm-retire
+sudo -n sed -i '/^\[boot\]$/,$d' /etc/wsl.conf
+cat /etc/wsl.conf
+sudo -n service docker stop
+sync
+sudo -n fstrim -v /
+df -B1 / /mnt/c
+ps -eo pid,comm | head -25
+exit=0
+/etc/wsl.conf: OK
+45
+Total:	955.8MB
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          3         0         152MB     152MB (99%)
+Containers      0         0         0B        0B
+Local Volumes   0         0         0B        0B
+Build Cache     23        0         923MB     894.8MB
+Removed old generated CMake / GPU caches: 49
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
+[user]
+default=huawei
+
+ * Stopping Docker: docker
+   ...done.
+/: 8.9 GiB (9549676544 bytes) trimmed
+Filesystem        1B-blocks         Used    Available Use% Mounted on
+/dev/sdd       269427478528  14255603712 241411203072   6% /
+C:\            490301550592 391939092480  98362458112  80% /mnt/c
+    PID COMMAND
+      1 init(Ubuntu-24.
+      5 init
+     27 keepalive.sh
+   1925 sleep
+   1926 SessionLeader
+   1927 Relay(1928)
+   1928 bash
+   2064 ps
+   2065 head
+
+
+Windows: registered VHDX sizes before compact; Get-Item; PSDrive C
+exit=0
+
+
+FullName   : C:\Users\HUAWEI\WSL\Ubuntu-24.04\ext4.vhdx
+Length     : 254204182528
+Attributes : Archive
+
+FullName   : C:\Users\HUAWEI\AppData\Local\WSM\Distro\ext4.vhdx
+Length     : 34942746624
+Attributes : Archive
+
+
+
+
+
+Execute   : powershell
+Arguments : -NoProfile -ExecutionPolicy Bypass -File C:\Users\HUAWEI\install-wsl-msi2.ps1
+
+
+
+98374901760
+
+
+Initial exclusive file check failed while the VHDX was held. No compact performed on this attempt.
+exit=1
+ʹ�á�4�����������á�Open��ʱ�����쳣:���ļ���C:\Users\HUAWEI\WSL\Ubuntu-24.04\ext4.vhdx��������һ����ʹ�ã���˸ý���
+�޷����ʴ��ļ�����
+����λ�� ��:1 �ַ�: 1
++ $f=[IO.File]::Open($target,'Open','Read','None')
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : IOException
+ 
+
+
+$ErrorActionPreference='Stop'
+$target='C:\Users\HUAWEI\WSL\Ubuntu-24.04\ext4.vhdx'
+$reg=Get-ChildItem HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss | Get-ItemProperty | Where-Object DistributionName -eq 'Ubuntu-24.04'
+if ($env:COMPUTERNAME -ne 'DESKTOP-FS5IFNH' -or $reg.BasePath -ne '\\?\C:\Users\HUAWEI\WSL\Ubuntu-24.04' -or (Get-Item -LiteralPath $target).FullName -ne $target) {exit 2}
+$live=wsl.exe --list --running -q | ForEach-Object { $_.Replace([string][char]0,'').Trim() } | Where-Object { $_ }
+if ($live) { $live; exit 3 }
+wsl.exe --shutdown | Out-Null
+Start-Sleep -Seconds 5
+$disk=Get-DiskImage -ImagePath $target
+if (!$disk -or $disk.Attached) {exit 4}
+$dp=New-TemporaryFile
+Set-Content -LiteralPath $dp.FullName -Encoding Ascii -Value @('select vdisk file="C:\Users\HUAWEI\WSL\Ubuntu-24.04\ext4.vhdx"','compact vdisk','exit')
+"VHD before: $((Get-Item -LiteralPath $target).Length) C free: $((Get-PSDrive C).Free)"
+$out=diskpart.exe /s $dp.FullName
+$rc=$LASTEXITCODE
+$out | Select-Object -Last 3 | ForEach-Object { $_.Substring([Math]::Max($_.Length-120,0)) }
+Remove-Item -LiteralPath $dp.FullName
+"diskpart=$rc VHD after: $((Get-Item -LiteralPath $target).Length) C free: $((Get-PSDrive C).Free)"
+exit $rc
+exit=0
+VHD before: 254204182528 C free: 99974971392
+DiskPart �ѳɹ�ѹ����������ļ���
+
+�˳� DiskPart...
+diskpart=0 VHD after: 17609785344 C free: 336569221120
+
+
+Get-Item and PSDrive C after starting both distros
+exit=0
+
+
+FullName : C:\Users\HUAWEI\WSL\Ubuntu-24.04\ext4.vhdx
+Length   : 17643339776
+
+FullName : C:\Users\HUAWEI\AppData\Local\WSM\Distro\ext4.vhdx
+Length   : 34937503744
+
+
+
+336496730112
+
+
+Ubuntu after compaction: cat /etc/wsl.conf; check dockerd and holder; verify absent snapshot and empty volume directory
+exit=0
+[user]
+default=huawei
+
+no docker daemon
+no keepalive
+Filesystem        1B-blocks         Used    Available Use% Mounted on
+/dev/sde       269427478528  14255603712 241411203072   6% /
+C:\            490301550592 153804742656 336496807936  32% /mnt/c
+sources retained
+snapshot gone
+total 32
+drwx-----x  2 root root  4096 Dec 27 15:14 .
+drwx--x--- 13 root root  4096 Dec 27 15:10 ..
+brw-------  1 root root 8, 48 Dec 27 15:10 backingFsBlockDev
+-rw-------  1 root root 32768 Dec 27 15:14 metadata.db
+
+
+python3 -B wsl-native/install.py
+exit=0
+MetalD3D: adaptive | 126 shader variants | 5 qualified pairs | 1123fe7eff14fa9c
+Mesa v26 scheduling=7 | adapter=721163d814535fad
+Installed /usr/local/bin/wsm 89721818a6dcf49d56fc7bfa6fd41b00961dee9cac2306b0db5b1f8e69dc7684
+
+
+WSM: /usr/local/bin/wsm --check; urllib HTTPS example.com
+exit=0
+DESKTOP-FS5IFNH
+Filesystem         1B-blocks         Used    Available Use% Mounted on
+/dev/sdd       1081101176832  33549230080 992559591424   4% /
+C:\             490301550592 153770647552 336530903040  32% /mnt/c
+Iface	Destination	Gateway 	Flags	RefCnt	Use	Metric	Mask		MTU	Window	IRTT                                                       
+eth0	00000000	01C014AC	0003	0	0	0	00000000	0	0	0                                                                               
+eth0	00C014AC	00000000	0001	0	0	0	00F0FFFF	0	0	0                                                                               
+nameserver 10.255.255.254
+WSM: no docker
+WSM26: staged wsm-g3-v26-20261227-151625-9a4f52
+WSM26: Adreno compute device self-test passed; this is not a guest draw
+WSM26: en0: WSL IPv4 + DNS
+{
+  "renderer": "adaptive",
+  "exit": 0,
+  "phase": "audited",
+  "run": "wsm-g3-v26-20261227-151625-9a4f52",
+  "scanout_mode": "adreno",
+  "refresh": 60,
+  "image": "WSM:13a11ed951f2ad6bb9a66993ebf854848e7a92cb9bffea35ebdd3c23f2dc3e05",
+  "network": "WSL IPv4 + DNS"
+}
+
+HTTPS 200
+
+
+python3 -B wsl-native/test_baseline.py; v26 unittest test_desktop test_ring test_metal; g9 unittest test_native
+exit=0
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.019s
+
+OK
+........................................
+----------------------------------------------------------------------
+Ran 40 tests in 3.696s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 1.054s
+
+OK
+Sun Dec 27 15:17:17 CST 2026
+
+
+.\WSM-MetalD3D-Fast.cmd
+exit=0
+WSM Fast - MetalD3D / Qualcomm Adreno / render and display
+Local viewer http://127.0.0.1:18081/  -  one isolated session up to 30 min
+Ctrl+C stops only this session. Pass --manual for manual sign-in.
+In a second terminal: WSM-MetalD3D-Fast.cmd --stats 15
+Renderer: adaptive | Scanout: adreno | transfer: ring | refresh cap: 60 | CPU workers: 6
+MetalD3D: adaptive | 126 shader variants | 5 qualified pairs | 1123fe7eff14fa9c
+Mesa v26 scheduling=7 | adapter=721163d814535fad
+Target verified. Evidence directory: /mnt/d/WSM/wsm-logs/wsm-g3-v26-20261227-151653-9b333d
+If interrupted, recover without rebooting: python3 /mnt/d/WSM/gpu-ops/g3/v26/launch_wsl.py fetch --id wsm-g3-v26-20261227-151653-9b333d
+WSM26: staged wsm-g3-v26-20261227-151653-9b333d
+WSM26: Adreno compute device self-test passed; this is not a guest draw
+WSM26: en0: WSL IPv4 + DNS
+WSM26: on-device shader compiler started; new shaders require reference checks
+WSM26: MateBook http://127.0.0.1:8081/ | fixture | bounded to 30 minutes
+http://127.0.0.1:18081/  |  waiting  |  0 frames
+Ctrl+C: stop session and collect results
+WSM26: 11.1s snapshot sampled
+MetalD3D: guest draw active | 13 D3D12 draws, 143 software
+http://127.0.0.1:18081/  |  submitted  |  22 frames
+http://127.0.0.1:18081/  |  desktop  |  196 frames
+Received panel/metal-state.json 192
+Received live-compiler.jsonl 1232
+Received render.log 75254
+Received selftest.txt 507
+Received panel/scanout.jsonl 29029
+Received status.json 2695
+Received files.json 334
+Received ready.json 110
+Received summary.json 4374
+Received timeline.jsonl 244
+Received panel/summary.json 3497
+Received panel/gate.json 413
+Received panel/desktop.jpg 201317
+Received panel/controls.jsonl 124
+Received panel/events.jsonl 53247
+Received panel/process.jsonl 5368
+Received panel/latest.jpg 224103
+Received panel/first.jpg 19919
+Received panel/a.jpg 220322
+Received panel/b.jpg 224187
+Received observations.log 65088
+WSM26: exit 0
+{
+  "renderer": "adaptive",
+  "exit": 0,
+  "phase": "captured",
+  "run": "wsm-g3-v26-20261227-151653-9b333d",
+  "scanout_mode": "adreno",
+  "refresh": 60,
+  "image": "WSM:13a11ed951f2ad6bb9a66993ebf854848e7a92cb9bffea35ebdd3c23f2dc3e05",
+  "network": "WSL IPv4 + DNS",
+  "network_job": "installed",
+  "renderbox": "compat",
+  "ocsp_shadow": "shadow ready: 6 owners restored, 5 files byte-identical",
+  "volume": "/data",
+  "env": [
+    "WSM_RENDERER=adaptive",
+    "WSM_XFER=ring",
+    "WSM_PROFILE=macos",
+    "WSM_GPU=lavapipe",
+    "LP_NUM_THREADS=6",
+    "WSM_SURFACE_RAM=1024",
+    "WSM_PANEL=1280x800@128",
+    "IDROID_REFRESH=60",
+    "WSM_SCANOUT=adreno",
+    "IDROID_ARGS=--log frames --only WindowServer --system-env RB_DISABLE_GPU=1 --system-env CA_DISABLE_COMPUTE_BLUR=1 --system-env CA_DISABLE_BACKDROP_COMPUTE=1 --system-env CA_DISABLE_COMPUTE_COPY_BASE_MIP=1 --system-env CA_DISABLE_COMPUTE_DOWNSAMPLE_BLUR=1 --panel-socket /tmp/wsm24.sock"
+  ],
+  "stopped": true,
+  "kernel": "13a11ed951f2ad6bb9a66993ebf854848e7a92cb9bffea35ebdd3c23f2dc3e05",
+  "panel": "92a41e412b0b954e7c13035e0f33d934d0374c2d05efe272b1f3d03b89d8bce9",
+  "inputs": "90d933adbb6510e4d7dc9fd852efbef979e023190164e12cc5a42ca547be22fe",
+  "supervisor": 10,
+  "live_compiler": "exited",
+  "demo": false,
+  "login_mode": "fixture",
+  "sampling": {
+    "seconds": 76.56,
+    "sent": {},
+    "single_processes": true,
+    "pids": {
+      "loginwindow": [
+        324
+      ],
+      "WindowServer": [
+        295
+      ],
+      "tccd": [
+        383
+      ],
+      "trustd": [
+        485
+      ]
+    }
+  },
+  "compiler_exit": 0,
+  "shutdown": "namespace-reaped",
+  "after_verified": true,
+  "candidate_pair": true,
+  "first_jpeg": true,
+  "login_returns": null,
+  "ipc_warning": null,
+  "review_required": true,
+  "finder_samples": 11,
+  "dock_samples": 11,
+  "login_attempts": 1,
+  "desktop": true,
+  "scanout": {
+    "utc": 1798355891.7055593,
+    "seq": 1996,
+    "pid": 8,
+    "mode": "adreno",
+    "transport": "ring",
+    "shared": 499,
+    "acked": 499,
+    "reconnects": 0,
+    "full_encodes": 56,
+    "calls": 499,
+    "published": 408,
+    "dirty": 9758,
+    "bytes": 4874391,
+    "submits": 499,
+    "tick_freq": 19200000,
+    "fmt8": 499,
+    "fmt16": 0,
+    "errors": 0,
+    "recv_ms": 393.0774550000933,
+    "dispatch_ms": 1236.3763799999579,
+    "gpu_ms": 694.7348958333326,
+    "encode_ms": 138.7693980000622
+  },
+  "metal": {
+    "mode": "adaptive",
+    "revision": 1,
+    "opportunities": 36894,
+    "taken": 1880,
+    "software": 34104,
+    "memo": 910,
+    "checks": 0,
+    "learned": 0,
+    "dynamic": 0,
+    "submits": 520,
+    "ticks": 2879770,
+    "frequency": 19200000,
+    "errors": 0
+  }
+}
+
+
+.\WSM-MetalD3D-Fast.cmd --finish wsm-g3-v26-20261227-151653-9b333d
+exit=0
+WSM Fast - MetalD3D / Qualcomm Adreno / render and display
+Local viewer http://127.0.0.1:18081/  -  one isolated session up to 30 min
+Ctrl+C stops only this session. Pass --manual for manual sign-in.
+In a second terminal: WSM-MetalD3D-Fast.cmd --stats 15
+{'action': 'finish'}
+
+Reboot test inside the macOS guest after cleanup (wsm-logs/wsm-g3-v26-20261227-151653-9b333d/network-reboot.jpg)
+launchctl print system/dev.wsm.network: runs = 1; last exit code = 0
+scutil --dns: nameserver[0] : 10.255.255.254; Reachable
+curl -IsS -m 8 https://example.com | head -4: HTTP/2 200
+Windows free before/after: 98374901760 -> 336496730112 bytes (net +221.77 GiB, includes old Ubuntu disk compaction).
+

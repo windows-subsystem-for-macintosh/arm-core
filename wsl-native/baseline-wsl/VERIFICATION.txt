@@ -1,0 +1,172 @@
+BASELINE hashes: {'WSM-MetalD3D-Fast.cmd': 'cf51ffad04bcb2cc5b3192bfbba0b0e5065fd21b338f7a11df8d72866a96d8e0', 'WSM-MetalD3D-Window.cmd': '454d07ec9fa3d8757fdc7e47e44f9c70b6a019016c593b2b008592cf273a68dd', 'WSM-Adreno.cmd': 'a2310aae000f97c45a45acaec149179317243891ea6c203bb4f4364a85171e30', 'WSM-MetalD3D.cmd': 'f73154ded25aa56e17207ed9fdea9c2bfdfda0f7e1c8b816c30fe9ab23416831', 'WSM-Finder.cmd': '9c1ebbd118bd601efef56b9c02a7b2ee8f60c6ae87e54fc5d70334c3464d9b3e', 'WSM-MateBook-120.cmd': 'bfce892ffeb2a7503e40981a75382bfc6967df850ad05dceba6cef09b7ddde88', 'gpu-ops/g3/v26/shadow.py': '5f02ee60c6c265184f2199feb85e728ebcd3b984995d6324322f9e41c9deb815', 'gpu-ops/g3/v26/stage.py': 'fab387f055a98f2df5bd11e886722994d5a51a09e46af5445b6354fe3d1c8e54', 'gpu-ops/g3/v26/runner.py': 'a31d083e990f3a264c7c18675afe6686b604f6b2460f0b1430c30f0cb9f261b3', 'gpu-ops/g3/v26/launch_wsl.py': 'be9b979edbbf6618c5c8831f5398527ae6bbd2069a903f7ab48d628c01832d69', 'gpu-ops/g3/v26/render.py': '9b05b862bf1dd901ba2396da9610e6de41375949151c1459de39d27460bbad26', 'gpu-ops/g3/v26/desktopctl.py': '44f94b3e532bb692cac41ccd25f80c6874aa6145fa6afa4696adbce2259ad021'}
+cwd: /tmp/tmpvh5rg2f3/a command: ['python3', '/mnt/d/WSM/wsl-native/route.py'] exit: 0 stdout: WSM-Adreno.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v24/start_desktop.py %*
+WSM-Finder.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v22/start_desktop.py %*
+WSM-MateBook-120.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/native_start.py --hz 120 %*
+WSM-MetalD3D-Fast.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --preset compact --schedule hybrid --scanout adreno --hz 60 --workers 6 %*
+WSM-MetalD3D-Window.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/window_host.py %*
+WSM-MetalD3D.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v25/start_desktop.py --renderer adaptive --scanout legacy --hz 24 --workers 6 %*
+with subprocess.Popen([*cmd, 'wsl.exe', '-d', 'Ubuntu-24.04', '--', 'python3', '-'],
+attached = subprocess.Popen(['docker', 'start', '-a', cid], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=1 << 18)
+ stderr: 
+MODIFIED hashes: {'WSM-MetalD3D-Fast.cmd': 'cf51ffad04bcb2cc5b3192bfbba0b0e5065fd21b338f7a11df8d72866a96d8e0', 'WSM-MetalD3D-Window.cmd': '454d07ec9fa3d8757fdc7e47e44f9c70b6a019016c593b2b008592cf273a68dd', 'WSM-Adreno.cmd': '988d93f49151213912b499a7c4202a3051a8a785cba7c2cf27d1be558753b7c5', 'WSM-MetalD3D.cmd': 'c8ec6b0e770086d3ba2a0fe31036ef27b01fee53f43ac140bbbece8404842137', 'WSM-Finder.cmd': 'd827f651de16308a21094fb1b1440b31b6c572ad0b98ba923342e09900f25194', 'WSM-MateBook-120.cmd': 'bfce892ffeb2a7503e40981a75382bfc6967df850ad05dceba6cef09b7ddde88', 'wsl-native/install.py': '87817c786e7b83abae2fa3345974a85576d71eca7a976ff13f7d3036bbd8b5c2', 'wsl-native/README.md': '59e9f93d3b0306afbbeadbfd1bcbb17ed56686e110244e99b724eb3bfaa5a221', 'wsl-native/migrate.sh': '96b4e3a2bb6beb31308ea3325e315a73b64aba39ed9c1f6c738a573e6ffd6b5f', 'gpu-ops/g3/v26/shadow.py': '28373af7b410a40e659bd42adc80e2aef5bba65c872747c5f31fdcb9eb4c481b', 'gpu-ops/g3/v26/live_worker.py': 'e0b2fb59f7fcf683b3353ceb8bb4c94f436d1661ccc7b0e0ec3bb1eecaacdf5d', 'gpu-ops/g3/v26/stage.py': '99701852c0f4825baf7ee19a7365c8ed2525ba0fac621eb6e43b3f4e919924ae', 'gpu-ops/g3/v26/runner.py': '9728a88d8b4365e06c839d33657aaf0b91f8b06a5d4f83e909fa0906dd3c1e8d', 'gpu-ops/g3/v26/launch_wsl.py': '2bd60a4e6b0be727ef1cfe578a89d5ba0b6124d9f4551afd03c119451bd0a6d0', 'gpu-ops/g3/v26/render.py': '7122302a67de017c541e151c851e72d3fb2965641f33fc0b5cfce3be7bbd05f2', 'gpu-ops/g3/v26/desktopctl.py': 'd6f4c1a7f977f5e1014608e92793a5b487c33882fd8c7e28feea4b3f16fbf726'}
+cwd: /tmp/tmpvh5rg2f3/b command: ['python3', '/mnt/d/WSM/wsl-native/route.py'] exit: 0 stdout: WSM-Adreno.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py %*
+WSM-Finder.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --scanout legacy %*
+WSM-MateBook-120.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/native_start.py --hz 120 %*
+WSM-MetalD3D-Fast.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --preset compact --schedule hybrid --scanout adreno --hz 60 --workers 6 %*
+WSM-MetalD3D-Window.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/window_host.py %*
+WSM-MetalD3D.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --scanout legacy --hz 24 --workers 6 %*
+with subprocess.Popen([*cmd, 'wsl.exe', '-d', 'WSM', '-u', 'root', '--exec', 'python3', '-'],
+attached = subprocess.Popen(['unshare', '--pid', '--fork', '--kill-child', '--mount-proc', 'tini', '-g', '--', 'bash', 'entrypoint.sh'], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=guest_env, bufsize=1 << 18)
+ stderr: 
+cwd: /tmp/tmpvh5rg2f3/c command: ['git', 'apply', '/mnt/d/WSM/wsl-native/DIFF_FILE.patch'] exit: 0 stdout:  stderr: 
+ROLLBACK
+cwd: /tmp/tmpvh5rg2f3 command: ['/mnt/d/WSM/wsl-native/ROLLBACK.sh', '/tmp/tmpvh5rg2f3/c'] exit: 0 stdout: WSM-Adreno.cmd: OK
+WSM-Finder.cmd: OK
+WSM-MateBook-120.cmd: OK
+WSM-MetalD3D-Fast.cmd: OK
+WSM-MetalD3D-Window.cmd: OK
+WSM-MetalD3D.cmd: OK
+gpu-ops/g3/v26/desktopctl.py: OK
+gpu-ops/g3/v26/launch_wsl.py: OK
+gpu-ops/g3/v26/render.py: OK
+gpu-ops/g3/v26/runner.py: OK
+gpu-ops/g3/v26/shadow.py: OK
+gpu-ops/g3/v26/stage.py: OK
+gpu-ops/g3/v26/live_worker.py: OK
+wsl-native/install.py: OK
+wsl-native/migrate.sh: OK
+wsl-native/README.md: OK
+ stderr: 
+cwd: /tmp/tmpvh5rg2f3/c command: ['python3', '/mnt/d/WSM/wsl-native/route.py'] exit: 0 stdout: WSM-Adreno.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v24/start_desktop.py %*
+WSM-Finder.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v22/start_desktop.py %*
+WSM-MateBook-120.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/native_start.py --hz 120 %*
+WSM-MetalD3D-Fast.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v26/start_desktop.py --renderer adaptive --preset compact --schedule hybrid --scanout adreno --hz 60 --workers 6 %*
+WSM-MetalD3D-Window.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g9/window_host.py %*
+WSM-MetalD3D.cmd wsl.exe -d Ubuntu-24.04 -- python3 -B gpu-ops/g3/v25/start_desktop.py --renderer adaptive --scanout legacy --hz 24 --workers 6 %*
+with subprocess.Popen([*cmd, 'wsl.exe', '-d', 'Ubuntu-24.04', '--', 'python3', '-'],
+attached = subprocess.Popen(['docker', 'start', '-a', cid], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, bufsize=1 << 18)
+ stderr: 
+RESTORED hashes: {'WSM-MetalD3D-Fast.cmd': 'cf51ffad04bcb2cc5b3192bfbba0b0e5065fd21b338f7a11df8d72866a96d8e0', 'WSM-MetalD3D-Window.cmd': '454d07ec9fa3d8757fdc7e47e44f9c70b6a019016c593b2b008592cf273a68dd', 'WSM-Adreno.cmd': 'a2310aae000f97c45a45acaec149179317243891ea6c203bb4f4364a85171e30', 'WSM-MetalD3D.cmd': 'f73154ded25aa56e17207ed9fdea9c2bfdfda0f7e1c8b816c30fe9ab23416831', 'WSM-Finder.cmd': '9c1ebbd118bd601efef56b9c02a7b2ee8f60c6ae87e54fc5d70334c3464d9b3e', 'WSM-MateBook-120.cmd': 'bfce892ffeb2a7503e40981a75382bfc6967df850ad05dceba6cef09b7ddde88', 'gpu-ops/g3/v26/shadow.py': '5f02ee60c6c265184f2199feb85e728ebcd3b984995d6324322f9e41c9deb815', 'gpu-ops/g3/v26/stage.py': 'fab387f055a98f2df5bd11e886722994d5a51a09e46af5445b6354fe3d1c8e54', 'gpu-ops/g3/v26/runner.py': 'a31d083e990f3a264c7c18675afe6686b604f6b2460f0b1430c30f0cb9f261b3', 'gpu-ops/g3/v26/launch_wsl.py': 'be9b979edbbf6618c5c8831f5398527ae6bbd2069a903f7ab48d628c01832d69', 'gpu-ops/g3/v26/render.py': '9b05b862bf1dd901ba2396da9610e6de41375949151c1459de39d27460bbad26', 'gpu-ops/g3/v26/desktopctl.py': '44f94b3e532bb692cac41ccd25f80c6874aa6145fa6afa4696adbce2259ad021'}
+cwd: /tmp/tmpvh5rg2f3/c command: ['git', 'apply', '/mnt/d/WSM/wsl-native/DIFF_FILE.patch'] exit: 0 stdout:  stderr: 
+verified: CMD versions, launch_wsl.py distro, runner.boot isolated tini, rollback and reapply
+MODIFIED_FILE.tar.gz 0a9b38c78ec8392c9d333889f776d91c25b12caea308393a9b2cb0ffc9ab973c
+DIFF_FILE.patch 1cf14fafc3bb3b62a5cade412d5bcad75f3ee61dc37115c64fa7c4eb163ef7b3
+ROLLBACK.sh 53769f2b5c728daaacd0fe47c9c9aced6077a560e039e86642168543f32fe890
+
+Runtime evidence (merged terminal streams)
+First WSM boot: .\WSM-MateBook-120.cmd, session 9936bc, shutdown failed before PID namespace fix; exit 1
+Received live-compiler.jsonl 278
+Received render.log 55864
+Received selftest.txt 507
+Received status.json 1606
+Received timeline.jsonl 796
+Received observations.log 69049
+WSM26: exit 1
+{
+  "renderer": "adaptive",
+  "exit": 1,
+  "phase": "boot",
+  "run": "wsm-g3-v26-20261227-144416-9936bc",
+  "scanout_mode": "adreno",
+  "refresh": 120,
+  "image": "WSM:13a11ed951f2ad6bb9a66993ebf854848e7a92cb9bffea35ebdd3c23f2dc3e05",
+  "renderbox": "compat",
+  "ocsp_shadow": "shadow ready: 6 owners restored, 5 files byte-identical",
+  "volume": "/data",
+  "env": [
+    "WSM_RENDERER=adaptive",
+    "WSM_XFER=ring",
+    "WSM_PROFILE=macos",
+    "WSM_GPU=lavapipe",
+    "LP_NUM_THREADS=6",
+    "WSM_SURFACE_RAM=1024",
+    "WSM_PANEL=1280x800@128",
+    "IDROID_REFRESH=120",
+    "WSM_SCANOUT=adreno",
+    "IDROID_ARGS=--log frames --only WindowServer --system-env RB_DISABLE_GPU=1 --system-env CA_DISABLE_COMPUTE_BLUR=1 --system-env CA_DISABLE_BACKDROP_COMPUTE=1 --system-env CA_DISABLE_COMPUTE_COPY_BASE_MIP=1 --system-env CA_DISABLE_COMPUTE_DOWNSAMPLE_BLUR=1 --panel-socket /tmp/wsm24.sock"
+  ],
+  "stopped": false,
+  "kernel": "13a11ed951f2ad6bb9a66993ebf854848e7a92cb9bffea35ebdd3c23f2dc3e05",
+  "panel": "d47836f2d640df6d43c61ae751ecc111faf4b3147c25e3468861b0b28d3dc0a2",
+  "inputs": "d852ecef943bfecc5998641a2a26e958a9a51a703080abbc3e11ac06b2269a5c",
+  "supervisor": 189,
+  "live_compiler": "exited",
+  "demo": false,
+  "login_mode": "fixture",
+  "sampling": {
+    "seconds": 199.99,
+    "sent": {},
+    "single_processes": false,
+    "pids": {
+      "loginwindow": [
+        325
+      ],
+      "WindowServer": [
+        291
+      ],
+      "tccd": [
+        354,
+        2099
+      ],
+      "trustd": [
+        482,
+        2038
+      ]
+    }
+  },
+  "compiler_exit": 0,
+  "error": "TimeoutExpired"
+}
+
+Reinstalled /usr/local/bin/wsm after shutdown change: 4f8ba975f2d89c2d0bab83d8f0a57706c15f59ef70a37794b956dcde8f15d7f5
+.\WSM-MateBook-120.cmd (in progress)
+WSM MateBook - 120 Hz guest target / local D3D12 receiver
+Run Open-MateBook.cmd from the G10 package on the MateBook. Ctrl+C here stops the guest.
+Renderer: adaptive | Scanout: adreno | transfer: ring | refresh cap: 120 | CPU workers: 6
+MetalD3D: adaptive | 126 shader variants | 5 qualified pairs | 1123fe7eff14fa9c
+Mesa v26 scheduling=7 | adapter=721163d814535fad
+Target verified. Evidence directory: /mnt/d/WSM/wsm-logs/wsm-g3-v26-20261227-144832-db6db4
+If interrupted, recover without rebooting: python3 /mnt/d/WSM/gpu-ops/g3/v26/launch_wsl.py fetch --id wsm-g3-v26-20261227-144832-db6db4
+WSM26: staged wsm-g3-v26-20261227-144832-db6db4
+WSM26: Adreno compute device self-test passed; this is not a guest draw
+WSM26: on-device shader compiler started; new shaders require reference checks
+WSM26: MateBook http://127.0.0.1:8081/ | fixture | bounded to 30 minutes
+http://127.0.0.1:18081/  |  waiting  |  0 frames
+Ctrl+C: stop session and collect results
+WSM26: 11.1s snapshot sampled
+MetalD3D: guest draw active | 10 D3D12 draws, 98 software
+http://127.0.0.1:18081/  |  submitted  |  13 frames
+http://127.0.0.1:18081/  |  desktop  |  216 frames
+WSM26: 94.1s snapshot sampled
+WSM26: 165.1s snapshot sampled
+WSM26: 245.1s snapshot sampled
+
+wsl -- curl -fsS --max-time 5 http://127.0.0.1:18081/api/status
+exit 0
+{"connected": true, "power": true, "width": 1280, "height": 800, "frames": 261, "scanout": {"native": 0, "native_acked": 0, "native_jpeg": 0, "source_clock": 1050471.88169, "mode": "adreno", "transport": "ring", "shared": 353, "acked": 353, "reconnects": 0, "full_encodes": 44, "calls": 353, "published": 261, "dirty": 6306, "bytes": 2407034, "submits": 353, "tick_freq": 19200000, "fmt8": 353, "fmt16": 0, "errors": 0, "recv_ms": 314.30901200068183, "dispatch_ms": 969.0235379992519, "gpu_ms": 494.08000000000004, "encode_ms": 86.9054070005659}, "aqua": "desktop", "metal": {"mode": "adaptive", "opportunities": 11941, "taken": 249, "software": 11472, "checks": 0, "learned": 0, "dynamic": 0, "submits": 84, "ticks": 424912, "frequency": 19200000, "errors": 0, "revision": 1, "memo": 220}, "wsm_down": [0, 0]}
+.\WSM-MateBook-120.cmd --finish wsm-g3-v26-20261227-144832-db6db4 exit 1
+WSM MateBook - 120 Hz guest target / local D3D12 receiver
+Run Open-MateBook.cmd from the G10 package on the MateBook. Ctrl+C here stops the guest.
+Connection timed out during banner exchange
+Connection to 192.168.5.247 port 22 timed out
+Traceback (most recent call last):
+  File "/mnt/d/WSM/gpu-ops/g9/native_start.py", line 13, in <module>
+    sys.exit(start_desktop.main())
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/d/WSM/gpu-ops/g3/v26/start_desktop.py", line 84, in main
+    desktopctl.main(args.finish,'finish',[])
+  File "/mnt/d/WSM/gpu-ops/g3/v26/desktopctl.py", line 74, in main
+    if sp.check_output([*cmd,'hostname'],stdin=sp.DEVNULL,timeout=20).decode().strip().upper()!=lab.EXPECTED:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ssh', '-T', '-o', 'BatchMode=yes', '-o', 'StrictHostKeyChecking=yes', '-o', 'ConnectTimeout=10', 'HUAWEI@192.168.5.247', 'hostname']' returned non-zero exit status 255.
+
+SSH retry 120s exit 1
+Connection timed out during banner exchange
+Connection to 192.168.5.247 port 22 timed out
+
+

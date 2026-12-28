@@ -1,0 +1,44 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -eu
+export PATH=/bin:/usr/bin
+root=/opt/wsm/tahoe-25G83
+case "${1:---check}" in
+  --check)
+    cat "$root/architecture.txt"
+    echo "Runtime: WSL 2 / Linux x86_64, direct Intel instructions, Linux ABI bridge"
+    echo "Programs: uname echo pwd hostname true false printenv basename dirname yes what"
+    cd "$root"
+    sha256sum -c SHA256SUMS
+    test "$(./uname -m)" = x86_64
+    test "$(./echo WSM Intel)" = "WSM Intel"
+    test "$(./basename /Users/test/file.txt .txt)" = file
+    test "$(./dirname /Users/test/file.txt)" = /Users/test
+    test "$(./pwd)" = "$root"
+    test "$(./hostname)" = "$(cat /proc/sys/kernel/hostname)"
+    test "$(WSM_TEST=verified ./printenv WSM_TEST)" = verified
+    ./true
+    rc=0; ./false || rc=$?; test "$rc" = 1
+    test "$(./yes WSM | head -1)" = WSM
+    test "$(echo '@(#)WSM' | ./what)" = "$(printf '\tWSM')"
+    echo "PASS: 11 native command checks"
+    ;;
+  --probe) exec "$root/uname" -srm ;;
+  --info) cat "$root/architecture.txt" ;;
+  --desktop) cat "$root/architecture.txt" >&2; echo 'Desktop runtime not implemented. No CPU emulation fallback.' >&2; exit 3 ;;
+  *)
+    case "$1" in
+      run) shift;;
+    esac
+    name=${1:-}
+    case "$name" in
+      /usr/bin/*) name=${name#/usr/bin/};;
+      /bin/*) name=${name#/bin/};;
+    esac
+    case "$name" in
+      uname|echo|pwd|hostname|true|false|printenv|basename|dirname|yes|what)
+        shift; exec "$root/$name" "$@";;
+      *) echo 'Usage: wsm [--check|--probe|--info|--desktop|run COMMAND ...]' >&2; exit 2;;
+    esac
+    ;;
+esac
